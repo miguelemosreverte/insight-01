@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Road Intelligence UI Components - Showcase</title>
+
+    <!-- External Dependencies -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.4.1/dist/MarkerCluster.Default.css">
+
+    <style>
+        /* =============================================================================
+           CSS Custom Properties
+           ============================================================================= */
+        :root {
+            --ri-color-primary: #3b82f6;
+            --ri-color-primary-hover: #2563eb;
+            --ri-color-primary-light: #dbeafe;
+            --ri-color-success: #10b981;
+            --ri-color-success-light: #d1fae5;
+            --ri-color-warning: #f59e0b;
+            --ri-color-warning-light: #fef3c7;
+            --ri-color-danger: #ef4444;
+            --ri-color-danger-light: #fee2e2;
+            --ri-color-text: #1f2937;
+            --ri-color-text-secondary: #6b7280;
+            --ri-color-text-muted: #9ca3af;
+            --ri-color-background: #ffffff;
+            --ri-color-background-secondary: #f9fafb;
+            --ri-color-background-tertiary: #f3f4f6;
+            --ri-color-border: #e5e7eb;
+            --ri-font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --ri-border-radius: 8px;
+            --ri-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --ri-shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --ri-spacing-4: 1rem;
+            --ri-spacing-6: 1.5rem;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--ri-font-family);
+            background-color: var(--ri-color-background-secondary);
+            color: var(--ri-color-text);
+            line-height: 1.5;
+        }
+
+        /* =============================================================================
+           Page Layout
+           ============================================================================= */
+        .showcase-header {
+            background: var(--ri-color-background);
+            border-bottom: 1px solid var(--ri-color-border);
+            padding: 24px 32px;
+            margin-bottom: 32px;
+        }
+
+        .showcase-header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--ri-color-text);
+            margin-bottom: 8px;
+        }
+
+        .showcase-header p {
+            color: var(--ri-color-text-secondary);
+            font-size: 14px;
+        }
+
+        .showcase-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 32px 64px;
+        }
+
+        .showcase-section {
+            margin-bottom: 48px;
+        }
+
+        .showcase-section h2 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--ri-color-text);
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--ri-color-primary);
+            display: inline-block;
+        }
+
+        .showcase-section p {
+            color: var(--ri-color-text-secondary);
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+
+        .showcase-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+        }
+
+        .showcase-item {
+            background: var(--ri-color-background);
+            border-radius: var(--ri-border-radius);
+            overflow: hidden;
+        }
+
+        .showcase-item--full {
+            grid-column: 1 / -1;
+        }
+
+        /* =============================================================================
+           Component Styles (Inline versions)
+           ============================================================================= */
+        .ri-chart {
+            background: var(--ri-color-background);
+            border-radius: var(--ri-border-radius);
+            box-shadow: var(--ri-shadow);
+            padding: 16px;
+        }
+
+        .ri-chart__canvas-container {
+            position: relative;
+            width: 100%;
+            height: 300px;
+        }
+
+        .ri-chart__canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .ri-map {
+            background: var(--ri-color-background);
+            border-radius: var(--ri-border-radius);
+            box-shadow: var(--ri-shadow);
+            overflow: hidden;
+        }
+
+        .ri-map__container {
+            width: 100%;
+            height: 400px;
+        }
+
+        .ri-kpi {
+            background: var(--ri-color-background);
+            border-radius: var(--ri-border-radius);
+            box-shadow: var(--ri-shadow);
+            padding: 24px;
+            text-align: center;
+        }
+
+        .ri-kpi__value {
+            font-size: 36px;
+            font-weight: 700;
+            color: var(--ri-color-text);
+            line-height: 1.2;
+        }
+
+        .ri-kpi__unit {
+            font-size: 18px;
+            font-weight: 400;
+            color: var(--ri-color-text-secondary);
+            margin-left: 4px;
+        }
+
+        .ri-kpi__label {
+            font-size: 14px;
+            color: var(--ri-color-text-secondary);
+            margin-top: 8px;
+        }
+
+        .ri-kpi__trend {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 12px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .ri-kpi__trend--up {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .ri-kpi__trend--down {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .ri-kpi__trend--flat {
+            background-color: #f3f4f6;
+            color: #4b5563;
+        }
+
+        .ri-kpi__sparkline {
+            margin-top: 16px;
+            height: 40px;
+        }
+
+        .ri-kpi__sparkline canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        /* Table Styles */
+        .ri-table {
+            background: var(--ri-color-background);
+            border-radius: var(--ri-border-radius);
+            box-shadow: var(--ri-shadow);
+            overflow: hidden;
+        }
+
+        .ri-table__wrapper {
+            overflow-x: auto;
+        }
+
+        .ri-table__table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .ri-table__th,
+        .ri-table__td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--ri-color-border);
+        }
+
+        .ri-table__th {
+            background: var(--ri-color-background-secondary);
+            font-weight: 600;
+            color: var(--ri-color-text);
+            white-space: nowrap;
+        }
+
+        .ri-table__td {
+            color: var(--ri-color-text);
+        }
+
+        .ri-table__tr:last-child .ri-table__td {
+            border-bottom: none;
+        }
+
+        .ri-table__tr:hover .ri-table__td {
+            background: var(--ri-color-background-secondary);
+        }
+
+        .ri-table__td--number {
+            text-align: right;
+            font-family: monospace;
+        }
+
+        .ri-table__link {
+            color: var(--ri-color-primary);
+            text-decoration: none;
+        }
+
+        .ri-table__link:hover {
+            text-decoration: underline;
+        }
+
+        .ri-table__pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-top: 1px solid var(--ri-color-border);
+            font-size: 14px;
+            color: var(--ri-color-text-secondary);
+            background: var(--ri-color-background-secondary);
+        }
+
+        .ri-table__pagination-controls {
+            display: flex;
+            gap: 4px;
+        }
+
+        .ri-table__page-btn {
+            padding: 6px 10px;
+            border: 1px solid var(--ri-color-border);
+            background: var(--ri-color-background);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .ri-table__page-btn:hover:not(:disabled) {
+            background: var(--ri-color-background-secondary);
+            border-color: var(--ri-color-primary);
+        }
+
+        .ri-table__page-btn--active {
+            background: var(--ri-color-primary);
+            color: white;
+            border-color: var(--ri-color-primary);
+        }
+
+        .ri-table__page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Timeline Styles */
+        .ri-timeline {
+            background: var(--ri-color-background);
+            border-radius: var(--ri-border-radius);
+            box-shadow: var(--ri-shadow);
+            overflow: hidden;
+        }
+
+        .ri-timeline__container {
+            overflow-x: auto;
+            min-height: 200px;
+        }
+
+        .ri-timeline__header {
+            position: sticky;
+            top: 0;
+            background: var(--ri-color-background-secondary);
+            border-bottom: 1px solid var(--ri-color-border);
+            padding: 8px 16px;
+            z-index: 10;
+        }
+
+        .ri-timeline__scale {
+            position: relative;
+            height: 28px;
+        }
+
+        .ri-timeline__tick {
+            position: absolute;
+            top: 0;
+            transform: translateX(-50%);
+        }
+
+        .ri-timeline__tick-label {
+            font-size: 11px;
+            color: var(--ri-color-text-secondary);
+            white-space: nowrap;
+        }
+
+        .ri-timeline__body {
+            padding: 16px;
+            position: relative;
+            min-height: 120px;
+        }
+
+        .ri-timeline__row {
+            position: relative;
+            height: 32px;
+            margin-bottom: 4px;
+        }
+
+        .ri-timeline__group {
+            margin-bottom: 16px;
+        }
+
+        .ri-timeline__group-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ri-color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+
+        .ri-timeline__group-content {
+            border-left: 3px solid var(--ri-color-primary);
+            padding-left: 12px;
+        }
+
+        .ri-timeline__event {
+            position: absolute;
+            height: 24px;
+            top: 4px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            padding: 0 8px;
+            cursor: pointer;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+            overflow: hidden;
+            min-width: 4px;
+        }
+
+        .ri-timeline__event:hover {
+            opacity: 0.85;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .ri-timeline__event-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: white;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ri-timeline__legend {
+            padding: 12px 16px;
+            border-top: 1px solid var(--ri-color-border);
+            background: var(--ri-color-background-secondary);
+        }
+
+        .ri-timeline__legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .ri-timeline__legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--ri-color-text-secondary);
+        }
+
+        .ri-timeline__legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        /* Dashboard Grid */
+        .ri-dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+        }
+
+        @media (max-width: 1024px) {
+            .ri-dashboard-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .ri-dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="showcase-header">
+        <h1>Road Intelligence UI Components</h1>
+        <p>Rendering library for visualizing road data - Chart.js, Leaflet, and custom components</p>
+    </header>
+
+    <main class="showcase-container">
+        <!-- KPI Cards Section -->
+        <section class="showcase-section">
+            <h2>KPI Cards</h2>
+            <p>Single-value displays with trends and optional sparklines for at-a-glance metrics.</p>
+
+            <div class="ri-dashboard-grid" id="kpi-container">
+                <!-- KPI cards will be rendered here -->
+            </div>
+        </section>
+
+        <!-- Charts Section -->
+        <section class="showcase-section">
+            <h2>Charts</h2>
+            <p>Chart.js-powered visualizations for bar, line, pie, doughnut, and scatter charts.</p>
+
+            <div class="showcase-grid">
+                <div class="showcase-item" id="bar-chart-container">
+                    <!-- Bar chart will be rendered here -->
+                </div>
+                <div class="showcase-item" id="line-chart-container">
+                    <!-- Line chart will be rendered here -->
+                </div>
+                <div class="showcase-item" id="pie-chart-container">
+                    <!-- Pie chart will be rendered here -->
+                </div>
+                <div class="showcase-item" id="doughnut-chart-container">
+                    <!-- Doughnut chart will be rendered here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Map Section -->
+        <section class="showcase-section">
+            <h2>Maps</h2>
+            <p>Leaflet-powered maps with GeoJSON layers, clustering, and custom popups.</p>
+
+            <div class="showcase-grid">
+                <div class="showcase-item showcase-item--full" id="map-container">
+                    <!-- Map will be rendered here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Table Section -->
+        <section class="showcase-section">
+            <h2>Tables</h2>
+            <p>Data tables with sorting and pagination for displaying road event details.</p>
+
+            <div class="showcase-grid">
+                <div class="showcase-item showcase-item--full" id="table-container">
+                    <!-- Table will be rendered here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Timeline Section -->
+        <section class="showcase-section">
+            <h2>Timeline</h2>
+            <p>Gantt-style timeline visualization for road events across time periods.</p>
+
+            <div class="showcase-grid">
+                <div class="showcase-item showcase-item--full" id="timeline-container">
+                    <!-- Timeline will be rendered here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard Section -->
+        <section class="showcase-section">
+            <h2>Dashboard Layout</h2>
+            <p>Combining multiple visualization types into a cohesive dashboard view.</p>
+
+            <div class="showcase-grid">
+                <div class="showcase-item" id="dashboard-chart">
+                    <!-- Dashboard chart -->
+                </div>
+                <div class="showcase-item" id="dashboard-map">
+                    <!-- Dashboard map -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- External Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://unpkg.com/leaflet.markercluster@1.4.1/dist/leaflet.markercluster.js"></script>
+
+    <script>
+        // =============================================================================
+        // Sample Data
+        // =============================================================================
+
+        const sampleData = {
+            // KPI Data
+            kpis: [
+                {
+                    value: 1247,
+                    label: 'Active Roadworks',
+                    trend: { direction: 'up', value: 12, label: 'vs last week' },
+                    sparkline: [45, 52, 38, 45, 58, 62, 70, 68, 75, 80, 85, 92]
+                },
+                {
+                    value: 89,
+                    unit: '%',
+                    label: 'Roads Clear',
+                    format: 'number',
+                    trend: { direction: 'up', value: 3, label: 'vs yesterday' },
+                    sparkline: [82, 83, 85, 84, 86, 87, 88, 87, 88, 89, 89, 89]
+                },
+                {
+                    value: 156,
+                    label: 'Active Incidents',
+                    trend: { direction: 'down', value: 8, label: 'vs last week' },
+                    sparkline: [180, 175, 168, 172, 165, 160, 158, 162, 159, 157, 156, 156]
+                },
+                {
+                    value: 42,
+                    unit: 'min',
+                    label: 'Avg Response Time',
+                    trend: { direction: 'flat', value: 0, label: 'no change' },
+                    sparkline: [45, 43, 44, 42, 43, 41, 42, 43, 42, 42, 42, 42]
+                }
+            ],
+
+            // Bar Chart - Top Highways by Events
+            barChart: {
+                chartType: 'bar',
+                labels: ['I-95', 'I-405', 'I-10', 'I-75', 'I-80', 'I-90', 'I-35', 'I-20'],
+                datasets: [{
+                    label: 'Road Events',
+                    data: [245, 198, 187, 156, 142, 128, 115, 98],
+                    backgroundColor: '#3b82f6'
+                }]
+            },
+
+            // Line Chart - Events Over Time
+            lineChart: {
+                chartType: 'line',
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                datasets: [
+                    {
+                        label: 'Roadworks',
+                        data: [120, 135, 142, 158, 165, 145, 138, 150, 162, 175, 168, 155],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        fill: true
+                    },
+                    {
+                        label: 'Incidents',
+                        data: [85, 78, 92, 88, 95, 102, 98, 88, 82, 90, 85, 78],
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        fill: true
+                    }
+                ]
+            },
+
+            // Pie Chart - Event Types Distribution
+            pieChart: {
+                chartType: 'pie',
+                labels: ['Roadworks', 'Closures', 'Incidents', 'Maintenance'],
+                datasets: [{
+                    label: 'Event Distribution',
+                    data: [45, 25, 20, 10],
+                    backgroundColor: ['#3b82f6', '#ef4444', '#f59e0b', '#10b981']
+                }]
+            },
+
+            // Doughnut Chart - Severity Distribution
+            doughnutChart: {
+                chartType: 'doughnut',
+                labels: ['Low', 'Medium', 'High', 'Critical'],
+                datasets: [{
+                    label: 'Severity Levels',
+                    data: [35, 40, 18, 7],
+                    backgroundColor: ['#10b981', '#f59e0b', '#f97316', '#ef4444']
+                }]
+            },
+
+            // Map - Road Events
+            map: {
+                center: [39.8283, -98.5795],
+                zoom: 4,
+                layers: [{
+                    type: 'cluster',
+                    data: {
+                        type: 'FeatureCollection',
+                        features: generateMapFeatures()
+                    },
+                    style: {
+                        color: '#3b82f6',
+                        fillColor: '#3b82f6',
+                        fillOpacity: 0.5,
+                        radius: 8
+                    },
+                    popup: '<strong>{{road_name}}</strong><br>{{event_type}}<br>{{description}}'
+                }]
+            },
+
+            // Table - Road Events List
+            table: {
+                columns: [
+                    { key: 'id', label: 'ID', type: 'string', width: '80px' },
+                    { key: 'road_name', label: 'Road', type: 'string', sortable: true },
+                    { key: 'event_type', label: 'Type', type: 'string', sortable: true },
+                    { key: 'severity', label: 'Severity', type: 'string', sortable: true },
+                    { key: 'start_date', label: 'Start Date', type: 'date', sortable: true },
+                    { key: 'lanes_affected', label: 'Lanes', type: 'number', width: '80px' },
+                    { key: 'description', label: 'Description', type: 'string' }
+                ],
+                rows: generateTableRows(),
+                pagination: { page: 1, pageSize: 10, total: 50 },
+                sortBy: { column: 'start_date', direction: 'desc' }
+            },
+
+            // Timeline - Road Events
+            timeline: {
+                timeRange: {
+                    start: '2024-01-01',
+                    end: '2024-12-31'
+                },
+                events: generateTimelineEvents(),
+                groups: [
+                    { id: 'roadwork', label: 'Roadworks' },
+                    { id: 'closure', label: 'Closures' },
+                    { id: 'maintenance', label: 'Maintenance' }
+                ]
+            }
+        };
+
+        // Generate table rows
+        function generateTableRows() {
+            const roads = ['I-95', 'I-405', 'I-10', 'I-75', 'I-80', 'I-90', 'US-101', 'US-1'];
+            const eventTypes = ['Roadwork', 'Closure', 'Incident', 'Maintenance'];
+            const severities = ['Low', 'Medium', 'High', 'Critical'];
+            const descriptions = [
+                'Lane closure due to construction',
+                'Bridge repair in progress',
+                'Scheduled maintenance work',
+                'Emergency road repair',
+                'Road resurfacing project'
+            ];
+
+            const rows = [];
+            for (let i = 0; i < 10; i++) {
+                const startDate = new Date(2024, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
+                rows.push({
+                    id: `EVT-${1000 + i}`,
+                    road_name: roads[Math.floor(Math.random() * roads.length)],
+                    event_type: eventTypes[Math.floor(Math.random() * eventTypes.length)],
+                    severity: severities[Math.floor(Math.random() * severities.length)],
+                    start_date: startDate.toISOString(),
+                    lanes_affected: Math.floor(Math.random() * 4) + 1,
+                    description: descriptions[Math.floor(Math.random() * descriptions.length)]
+                });
+            }
+            return rows;
+        }
+
+        // Generate timeline events
+        function generateTimelineEvents() {
+            const events = [];
+            const roads = ['I-95 Bridge Repair', 'I-405 Resurfacing', 'I-10 Lane Work', 'US-101 Maintenance', 'I-75 Construction'];
+            const groups = ['roadwork', 'closure', 'maintenance'];
+            const colors = {
+                roadwork: '#3b82f6',
+                closure: '#ef4444',
+                maintenance: '#10b981'
+            };
+
+            for (let i = 0; i < 15; i++) {
+                const startMonth = Math.floor(Math.random() * 10);
+                const startDay = Math.floor(Math.random() * 28) + 1;
+                const duration = Math.floor(Math.random() * 60) + 14; // 2-10 weeks
+                const start = new Date(2024, startMonth, startDay);
+                const end = new Date(start.getTime() + duration * 24 * 60 * 60 * 1000);
+                const group = groups[Math.floor(Math.random() * groups.length)];
+
+                events.push({
+                    id: `event-${i}`,
+                    start: start.toISOString().split('T')[0],
+                    end: end.toISOString().split('T')[0],
+                    label: roads[Math.floor(Math.random() * roads.length)],
+                    group: group,
+                    color: colors[group]
+                });
+            }
+            return events;
+        }
+
+        // Generate random map features
+        function generateMapFeatures() {
+            const features = [];
+            const eventTypes = ['roadwork', 'closure', 'incident'];
+            const roads = ['I-95', 'I-405', 'I-10', 'I-75', 'I-80', 'I-90', 'US-101', 'US-1'];
+            const descriptions = [
+                'Lane closure due to construction',
+                'Bridge repair in progress',
+                'Scheduled maintenance',
+                'Accident cleared',
+                'Road resurfacing'
+            ];
+
+            for (let i = 0; i < 100; i++) {
+                features.push({
+                    type: 'Feature',
+                    geometry: {
+                        type: 'Point',
+                        coordinates: [
+                            -120 + Math.random() * 50, // lng
+                            30 + Math.random() * 15    // lat
+                        ]
+                    },
+                    properties: {
+                        id: `event-${i}`,
+                        road_name: roads[Math.floor(Math.random() * roads.length)],
+                        event_type: eventTypes[Math.floor(Math.random() * eventTypes.length)],
+                        description: descriptions[Math.floor(Math.random() * descriptions.length)]
+                    }
+                });
+            }
+            return features;
+        }
+
+        // =============================================================================
+        // Render Functions
+        // =============================================================================
+
+        function renderKpiCards() {
+            const container = document.getElementById('kpi-container');
+
+            sampleData.kpis.forEach((kpi, index) => {
+                const id = `kpi-${index}`;
+                const sparklineId = `sparkline-${index}`;
+                const trendClass = `ri-kpi__trend--${kpi.trend.direction}`;
+                const trendIcon = getTrendIcon(kpi.trend.direction);
+                const sign = kpi.trend.direction === 'up' ? '+' : '';
+
+                const html = `
+                    <div class="ri-kpi" id="${id}">
+                        <div class="ri-kpi__value">
+                            ${kpi.value.toLocaleString()}${kpi.unit ? `<span class="ri-kpi__unit">${kpi.unit}</span>` : ''}
+                        </div>
+                        <div class="ri-kpi__label">${kpi.label}</div>
+                        <div class="ri-kpi__trend ${trendClass}">
+                            <span class="ri-kpi__trend-icon">${trendIcon}</span>
+                            <span class="ri-kpi__trend-value">${sign}${kpi.trend.value}%</span>
+                            <span class="ri-kpi__trend-label">${kpi.trend.label}</span>
+                        </div>
+                        <div class="ri-kpi__sparkline" id="${sparklineId}">
+                            <canvas id="${sparklineId}-canvas"></canvas>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', html);
+
+                // Render sparkline
+                if (kpi.sparkline) {
+                    const ctx = document.getElementById(`${sparklineId}-canvas`);
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: kpi.sparkline.map((_, i) => i.toString()),
+                            datasets: [{
+                                data: kpi.sparkline,
+                                borderColor: getTrendColor(kpi.trend.direction),
+                                borderWidth: 2,
+                                fill: true,
+                                backgroundColor: getTrendColor(kpi.trend.direction) + '20',
+                                tension: 0.4,
+                                pointRadius: 0
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                            scales: { x: { display: false }, y: { display: false } }
+                        }
+                    });
+                }
+            });
+        }
+
+        function getTrendIcon(direction) {
+            switch (direction) {
+                case 'up':
+                    return `<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M6 2L10 7H2L6 2Z"/></svg>`;
+                case 'down':
+                    return `<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M6 10L2 5H10L6 10Z"/></svg>`;
+                default:
+                    return `<svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2 5H10V7H2V5Z"/></svg>`;
+            }
+        }
+
+        function getTrendColor(direction) {
+            switch (direction) {
+                case 'up': return '#10b981';
+                case 'down': return '#ef4444';
+                default: return '#6b7280';
+            }
+        }
+
+        function renderChart(containerId, spec) {
+            const container = document.getElementById(containerId);
+            const chartId = `chart-${containerId}`;
+            const canvasId = `${chartId}-canvas`;
+
+            const html = `
+                <div class="ri-chart" data-type="${spec.chartType}" id="${chartId}">
+                    <div class="ri-chart__canvas-container">
+                        <canvas id="${canvasId}" class="ri-chart__canvas"></canvas>
+                    </div>
+                </div>
+            `;
+            container.innerHTML = html;
+
+            const ctx = document.getElementById(canvasId);
+            const datasets = spec.datasets.map((ds, i) => ({
+                ...ds,
+                backgroundColor: ds.backgroundColor || getDefaultColors(spec.chartType, i, spec.datasets[0].data.length),
+                borderColor: ds.borderColor || (spec.chartType === 'line' ? ds.backgroundColor || getDefaultColors(spec.chartType, i, 1) : undefined),
+                borderWidth: ds.borderWidth ?? (spec.chartType === 'pie' || spec.chartType === 'doughnut' ? 2 : 0),
+                tension: spec.chartType === 'line' ? 0.3 : undefined,
+                fill: ds.fill ?? false
+            }));
+
+            new Chart(ctx, {
+                type: spec.chartType,
+                data: {
+                    labels: spec.labels,
+                    datasets: datasets
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: spec.datasets.length > 1 || spec.chartType === 'pie' || spec.chartType === 'doughnut',
+                            position: 'bottom'
+                        }
+                    },
+                    scales: spec.chartType !== 'pie' && spec.chartType !== 'doughnut' ? {
+                        x: { grid: { display: false } },
+                        y: { beginAtZero: true, grid: { color: '#e5e7eb' } }
+                    } : undefined
+                }
+            });
+        }
+
+        function getDefaultColors(chartType, index, count) {
+            const colors = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16'];
+            if (chartType === 'pie' || chartType === 'doughnut') {
+                return colors.slice(0, count);
+            }
+            return colors[index % colors.length];
+        }
+
+        function renderMap(containerId, spec) {
+            const container = document.getElementById(containerId);
+            const mapId = `map-${containerId}`;
+            const mapContainerId = `${mapId}-container`;
+
+            const html = `
+                <div class="ri-map" id="${mapId}">
+                    <div class="ri-map__container" id="${mapContainerId}"></div>
+                </div>
+            `;
+            container.innerHTML = html;
+
+            // Initialize map
+            const map = L.map(mapContainerId, {
+                center: spec.center,
+                zoom: spec.zoom,
+                scrollWheelZoom: true
+            });
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+                maxZoom: 19
+            }).addTo(map);
+
+            // Add layers
+            spec.layers.forEach(layer => {
+                if (layer.type === 'cluster' && typeof L.markerClusterGroup !== 'undefined') {
+                    const clusterGroup = L.markerClusterGroup({
+                        showCoverageOnHover: false,
+                        maxClusterRadius: 50
+                    });
+
+                    layer.data.features.forEach(feature => {
+                        if (feature.geometry.type === 'Point') {
+                            const coords = feature.geometry.coordinates;
+                            const marker = L.circleMarker([coords[1], coords[0]], {
+                                radius: layer.style?.radius || 8,
+                                fillColor: layer.style?.fillColor || layer.style?.color || '#3b82f6',
+                                color: layer.style?.color || '#3b82f6',
+                                weight: 2,
+                                opacity: 1,
+                                fillOpacity: layer.style?.fillOpacity || 0.5
+                            });
+
+                            if (layer.popup && feature.properties) {
+                                let content = layer.popup;
+                                for (const key in feature.properties) {
+                                    content = content.replace(new RegExp('{{' + key + '}}', 'g'), feature.properties[key] || '');
+                                }
+                                marker.bindPopup(content);
+                            }
+
+                            clusterGroup.addLayer(marker);
+                        }
+                    });
+
+                    map.addLayer(clusterGroup);
+                } else {
+                    L.geoJSON(layer.data, {
+                        style: layer.style,
+                        pointToLayer: (feature, latlng) => {
+                            return L.circleMarker(latlng, {
+                                radius: layer.style?.radius || 8,
+                                fillColor: layer.style?.fillColor || '#3b82f6',
+                                color: layer.style?.color || '#3b82f6',
+                                weight: 2,
+                                fillOpacity: layer.style?.fillOpacity || 0.5
+                            });
+                        }
+                    }).addTo(map);
+                }
+            });
+
+            // Force resize
+            setTimeout(() => map.invalidateSize(), 100);
+        }
+
+        function renderTable(containerId, spec) {
+            const container = document.getElementById(containerId);
+            const tableId = `table-${containerId}`;
+
+            // Build header
+            const headerCells = spec.columns.map(col => {
+                const sortIcon = col.sortable ? getSortIcon(spec.sortBy?.column === col.key ? spec.sortBy.direction : null) : '';
+                const widthStyle = col.width ? ` style="width: ${col.width}"` : '';
+                const sortedClass = spec.sortBy?.column === col.key ? ` ri-table__th--sorted-${spec.sortBy.direction}` : '';
+                return `<th class="ri-table__th${col.sortable ? ' ri-table__th--sortable' : ''}${sortedClass}"${widthStyle}>
+                    <span class="ri-table__th-content">
+                        <span class="ri-table__th-label">${col.label}</span>
+                        ${sortIcon}
+                    </span>
+                </th>`;
+            }).join('');
+
+            // Build body
+            const bodyRows = spec.rows.map((row, idx) => {
+                const cells = spec.columns.map(col => {
+                    let value = row[col.key];
+                    let cellClass = `ri-table__td ri-table__td--${col.type}`;
+
+                    if (col.type === 'date' && value) {
+                        value = new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                    } else if (col.type === 'number' && typeof value === 'number') {
+                        value = value.toLocaleString();
+                    }
+
+                    return `<td class="${cellClass}">${value || '-'}</td>`;
+                }).join('');
+                return `<tr class="ri-table__tr" data-row="${idx}">${cells}</tr>`;
+            }).join('');
+
+            // Build pagination
+            let paginationHtml = '';
+            if (spec.pagination) {
+                const { page, pageSize, total } = spec.pagination;
+                const totalPages = Math.ceil(total / pageSize);
+                const start = (page - 1) * pageSize + 1;
+                const end = Math.min(page * pageSize, total);
+
+                paginationHtml = `
+                    <div class="ri-table__pagination">
+                        <div class="ri-table__pagination-info">
+                            Showing <strong>${start}</strong> to <strong>${end}</strong> of <strong>${total}</strong> results
+                        </div>
+                        <div class="ri-table__pagination-controls">
+                            <button class="ri-table__page-btn" ${page <= 1 ? 'disabled' : ''}>
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M10 12L6 8L10 4V12Z"/></svg>
+                            </button>
+                            ${Array.from({length: Math.min(5, totalPages)}, (_, i) => {
+                                const pageNum = i + 1;
+                                return `<button class="ri-table__page-btn${pageNum === page ? ' ri-table__page-btn--active' : ''}">${pageNum}</button>`;
+                            }).join('')}
+                            <button class="ri-table__page-btn" ${page >= totalPages ? 'disabled' : ''}>
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M6 4L10 8L6 12V4Z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="ri-table" id="${tableId}">
+                    <div class="ri-table__wrapper">
+                        <table class="ri-table__table">
+                            <thead class="ri-table__thead">
+                                <tr class="ri-table__tr">${headerCells}</tr>
+                            </thead>
+                            <tbody class="ri-table__tbody">${bodyRows}</tbody>
+                        </table>
+                    </div>
+                    ${paginationHtml}
+                </div>
+            `;
+        }
+
+        function getSortIcon(direction) {
+            if (direction === 'asc') {
+                return `<span class="ri-table__sort-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M6 2L10 7H2L6 2Z"/></svg></span>`;
+            } else if (direction === 'desc') {
+                return `<span class="ri-table__sort-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M6 10L2 5H10L6 10Z"/></svg></span>`;
+            }
+            return `<span class="ri-table__sort-icon" style="opacity: 0.3"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M6 1L9 5H3L6 1Z"/><path d="M6 11L3 7H9L6 11Z"/></svg></span>`;
+        }
+
+        function renderTimeline(containerId, spec) {
+            const container = document.getElementById(containerId);
+            const timelineId = `timeline-${containerId}`;
+
+            const startDate = new Date(spec.timeRange.start);
+            const endDate = new Date(spec.timeRange.end);
+            const durationMs = endDate.getTime() - startDate.getTime();
+
+            // Generate month labels
+            const months = [];
+            const current = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+            while (current <= endDate) {
+                const position = (current.getTime() - startDate.getTime()) / durationMs * 100;
+                months.push({
+                    label: current.toLocaleDateString('en-US', { month: 'short' }),
+                    position: Math.max(0, position)
+                });
+                current.setMonth(current.getMonth() + 1);
+            }
+
+            const ticksHtml = months.map(m => `
+                <div class="ri-timeline__tick" style="left: ${m.position}%">
+                    <span class="ri-timeline__tick-label">${m.label}</span>
+                </div>
+            `).join('');
+
+            // Group events by group
+            const groupedEvents = {};
+            spec.events.forEach(event => {
+                const group = event.group || 'default';
+                if (!groupedEvents[group]) groupedEvents[group] = [];
+                groupedEvents[group].push(event);
+            });
+
+            // Render groups
+            const groupsHtml = (spec.groups || []).map(group => {
+                const events = groupedEvents[group.id] || [];
+                const rows = calculateEventRows(events, startDate, durationMs);
+
+                const rowsHtml = rows.map((row, rowIdx) => {
+                    const eventsHtml = row.map(event => {
+                        const eventStart = new Date(event.start);
+                        const eventEnd = event.end ? new Date(event.end) : new Date(eventStart.getTime() + 7 * 24 * 60 * 60 * 1000);
+                        const left = Math.max(0, (eventStart.getTime() - startDate.getTime()) / durationMs * 100);
+                        const width = Math.min(100 - left, (eventEnd.getTime() - eventStart.getTime()) / durationMs * 100);
+
+                        return `<div class="ri-timeline__event" style="left: ${left}%; width: ${Math.max(width, 1)}%; background-color: ${event.color || '#3b82f6'};" title="${event.label}">
+                            <span class="ri-timeline__event-label">${event.label}</span>
+                        </div>`;
+                    }).join('');
+
+                    return `<div class="ri-timeline__row">${eventsHtml}</div>`;
+                }).join('');
+
+                return `
+                    <div class="ri-timeline__group">
+                        <div class="ri-timeline__group-label">${group.label}</div>
+                        <div class="ri-timeline__group-content">${rowsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Legend
+            const colors = {};
+            spec.events.forEach(e => { if (e.color && e.group) colors[e.group] = e.color; });
+            const legendHtml = Object.entries(colors).map(([group, color]) => `
+                <div class="ri-timeline__legend-item">
+                    <span class="ri-timeline__legend-color" style="background-color: ${color}"></span>
+                    <span class="ri-timeline__legend-label">${group}</span>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="ri-timeline" id="${timelineId}">
+                    <div class="ri-timeline__container">
+                        <div class="ri-timeline__header">
+                            <div class="ri-timeline__scale">${ticksHtml}</div>
+                        </div>
+                        <div class="ri-timeline__body">${groupsHtml}</div>
+                    </div>
+                    <div class="ri-timeline__legend">
+                        <div class="ri-timeline__legend-items">${legendHtml}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function calculateEventRows(events, startDate, durationMs) {
+            const rows = [];
+            const sortedEvents = [...events].sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+
+            for (const event of sortedEvents) {
+                const eventStart = new Date(event.start).getTime();
+                const eventEnd = event.end ? new Date(event.end).getTime() : eventStart + 7 * 24 * 60 * 60 * 1000;
+
+                let placed = false;
+                for (let i = 0; i < rows.length; i++) {
+                    const canPlace = rows[i].every(existing => {
+                        const existingStart = new Date(existing.start).getTime();
+                        const existingEnd = existing.end ? new Date(existing.end).getTime() : existingStart + 7 * 24 * 60 * 60 * 1000;
+                        return eventEnd <= existingStart || eventStart >= existingEnd;
+                    });
+
+                    if (canPlace) {
+                        rows[i].push(event);
+                        placed = true;
+                        break;
+                    }
+                }
+
+                if (!placed) rows.push([event]);
+            }
+
+            return rows;
+        }
+
+        // =============================================================================
+        // Initialize
+        // =============================================================================
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Render KPI Cards
+            renderKpiCards();
+
+            // Render Charts
+            renderChart('bar-chart-container', sampleData.barChart);
+            renderChart('line-chart-container', sampleData.lineChart);
+            renderChart('pie-chart-container', sampleData.pieChart);
+            renderChart('doughnut-chart-container', sampleData.doughnutChart);
+
+            // Render Map
+            renderMap('map-container', sampleData.map);
+
+            // Render Table
+            renderTable('table-container', sampleData.table);
+
+            // Render Timeline
+            renderTimeline('timeline-container', sampleData.timeline);
+
+            // Render Dashboard components
+            renderChart('dashboard-chart', {
+                chartType: 'bar',
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Daily Events',
+                    data: [65, 72, 68, 85, 78, 45, 38],
+                    backgroundColor: '#3b82f6'
+                }]
+            });
+
+            renderMap('dashboard-map', {
+                center: [40.7128, -74.0060],
+                zoom: 10,
+                layers: [{
+                    type: 'geojson',
+                    data: {
+                        type: 'FeatureCollection',
+                        features: [
+                            { type: 'Feature', geometry: { type: 'Point', coordinates: [-74.0060, 40.7128] }, properties: { name: 'NYC Event 1' } },
+                            { type: 'Feature', geometry: { type: 'Point', coordinates: [-73.9857, 40.7484] }, properties: { name: 'NYC Event 2' } },
+                            { type: 'Feature', geometry: { type: 'Point', coordinates: [-73.9712, 40.7614] }, properties: { name: 'NYC Event 3' } }
+                        ]
+                    },
+                    style: { color: '#ef4444', fillColor: '#ef4444', radius: 10 }
+                }]
+            });
+        });
+    </script>
+</body>
+</html>
