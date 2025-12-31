@@ -3,10 +3,12 @@
  * Converts RenderSpec to HTML/DOM elements
  */
 
-import type { RenderSpec, ChartSpec, MapSpec, KpiSpec } from './types';
+import type { RenderSpec, ChartSpec, MapSpec, KpiSpec, TableSpec, TimelineSpec } from './types';
 import { renderChart, renderChartToHtml } from './components/chart';
 import { renderMap, renderMapToHtml } from './components/map';
 import { renderKpi, renderKpiToHtml } from './components/kpi';
+import { renderTable, renderTableToHtml } from './components/table';
+import { renderTimeline, renderTimelineToHtml } from './components/timeline';
 
 // =============================================================================
 // Types
@@ -137,12 +139,10 @@ export function renderToHtml(
             content = renderKpiToHtml(spec.data as KpiSpec);
             break;
         case 'timeline':
-            // Timeline not implemented in Phase 1
-            content = '<div class="ri-timeline ri-timeline--placeholder">Timeline coming soon</div>';
+            content = renderTimelineToHtml(spec.data as TimelineSpec, generateId('timeline'));
             break;
         case 'table':
-            // Table not implemented in Phase 1
-            content = '<div class="ri-table ri-table--placeholder">Table coming soon</div>';
+            content = renderTableToHtml(spec.data as TableSpec, generateId('table'));
             break;
         default:
             throw new Error(`Unknown render type: ${(spec as RenderSpec).type}`);

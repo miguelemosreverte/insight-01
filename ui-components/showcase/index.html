@@ -213,6 +213,229 @@
             height: 100% !important;
         }
 
+        /* Table Styles */
+        .ri-table {
+            background: var(--ri-color-background);
+            border-radius: var(--ri-border-radius);
+            box-shadow: var(--ri-shadow);
+            overflow: hidden;
+        }
+
+        .ri-table__wrapper {
+            overflow-x: auto;
+        }
+
+        .ri-table__table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .ri-table__th,
+        .ri-table__td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--ri-color-border);
+        }
+
+        .ri-table__th {
+            background: var(--ri-color-background-secondary);
+            font-weight: 600;
+            color: var(--ri-color-text);
+            white-space: nowrap;
+        }
+
+        .ri-table__td {
+            color: var(--ri-color-text);
+        }
+
+        .ri-table__tr:last-child .ri-table__td {
+            border-bottom: none;
+        }
+
+        .ri-table__tr:hover .ri-table__td {
+            background: var(--ri-color-background-secondary);
+        }
+
+        .ri-table__td--number {
+            text-align: right;
+            font-family: monospace;
+        }
+
+        .ri-table__link {
+            color: var(--ri-color-primary);
+            text-decoration: none;
+        }
+
+        .ri-table__link:hover {
+            text-decoration: underline;
+        }
+
+        .ri-table__pagination {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            border-top: 1px solid var(--ri-color-border);
+            font-size: 14px;
+            color: var(--ri-color-text-secondary);
+            background: var(--ri-color-background-secondary);
+        }
+
+        .ri-table__pagination-controls {
+            display: flex;
+            gap: 4px;
+        }
+
+        .ri-table__page-btn {
+            padding: 6px 10px;
+            border: 1px solid var(--ri-color-border);
+            background: var(--ri-color-background);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .ri-table__page-btn:hover:not(:disabled) {
+            background: var(--ri-color-background-secondary);
+            border-color: var(--ri-color-primary);
+        }
+
+        .ri-table__page-btn--active {
+            background: var(--ri-color-primary);
+            color: white;
+            border-color: var(--ri-color-primary);
+        }
+
+        .ri-table__page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Timeline Styles */
+        .ri-timeline {
+            background: var(--ri-color-background);
+            border-radius: var(--ri-border-radius);
+            box-shadow: var(--ri-shadow);
+            overflow: hidden;
+        }
+
+        .ri-timeline__container {
+            overflow-x: auto;
+            min-height: 200px;
+        }
+
+        .ri-timeline__header {
+            position: sticky;
+            top: 0;
+            background: var(--ri-color-background-secondary);
+            border-bottom: 1px solid var(--ri-color-border);
+            padding: 8px 16px;
+            z-index: 10;
+        }
+
+        .ri-timeline__scale {
+            position: relative;
+            height: 28px;
+        }
+
+        .ri-timeline__tick {
+            position: absolute;
+            top: 0;
+            transform: translateX(-50%);
+        }
+
+        .ri-timeline__tick-label {
+            font-size: 11px;
+            color: var(--ri-color-text-secondary);
+            white-space: nowrap;
+        }
+
+        .ri-timeline__body {
+            padding: 16px;
+            position: relative;
+            min-height: 120px;
+        }
+
+        .ri-timeline__row {
+            position: relative;
+            height: 32px;
+            margin-bottom: 4px;
+        }
+
+        .ri-timeline__group {
+            margin-bottom: 16px;
+        }
+
+        .ri-timeline__group-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ri-color-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+
+        .ri-timeline__group-content {
+            border-left: 3px solid var(--ri-color-primary);
+            padding-left: 12px;
+        }
+
+        .ri-timeline__event {
+            position: absolute;
+            height: 24px;
+            top: 4px;
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            padding: 0 8px;
+            cursor: pointer;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+            overflow: hidden;
+            min-width: 4px;
+        }
+
+        .ri-timeline__event:hover {
+            opacity: 0.85;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+
+        .ri-timeline__event-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: white;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .ri-timeline__legend {
+            padding: 12px 16px;
+            border-top: 1px solid var(--ri-color-border);
+            background: var(--ri-color-background-secondary);
+        }
+
+        .ri-timeline__legend-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .ri-timeline__legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--ri-color-text-secondary);
+        }
+
+        .ri-timeline__legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
         /* Dashboard Grid */
         .ri-dashboard-grid {
             display: grid;
@@ -279,6 +502,30 @@
             <div class="showcase-grid">
                 <div class="showcase-item showcase-item--full" id="map-container">
                     <!-- Map will be rendered here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Table Section -->
+        <section class="showcase-section">
+            <h2>Tables</h2>
+            <p>Data tables with sorting and pagination for displaying road event details.</p>
+
+            <div class="showcase-grid">
+                <div class="showcase-item showcase-item--full" id="table-container">
+                    <!-- Table will be rendered here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Timeline Section -->
+        <section class="showcase-section">
+            <h2>Timeline</h2>
+            <p>Gantt-style timeline visualization for road events across time periods.</p>
+
+            <div class="showcase-grid">
+                <div class="showcase-item showcase-item--full" id="timeline-container">
+                    <!-- Timeline will be rendered here -->
                 </div>
             </div>
         </section>
@@ -414,8 +661,98 @@
                     },
                     popup: '<strong>{{road_name}}</strong><br>{{event_type}}<br>{{description}}'
                 }]
+            },
+
+            // Table - Road Events List
+            table: {
+                columns: [
+                    { key: 'id', label: 'ID', type: 'string', width: '80px' },
+                    { key: 'road_name', label: 'Road', type: 'string', sortable: true },
+                    { key: 'event_type', label: 'Type', type: 'string', sortable: true },
+                    { key: 'severity', label: 'Severity', type: 'string', sortable: true },
+                    { key: 'start_date', label: 'Start Date', type: 'date', sortable: true },
+                    { key: 'lanes_affected', label: 'Lanes', type: 'number', width: '80px' },
+                    { key: 'description', label: 'Description', type: 'string' }
+                ],
+                rows: generateTableRows(),
+                pagination: { page: 1, pageSize: 10, total: 50 },
+                sortBy: { column: 'start_date', direction: 'desc' }
+            },
+
+            // Timeline - Road Events
+            timeline: {
+                timeRange: {
+                    start: '2024-01-01',
+                    end: '2024-12-31'
+                },
+                events: generateTimelineEvents(),
+                groups: [
+                    { id: 'roadwork', label: 'Roadworks' },
+                    { id: 'closure', label: 'Closures' },
+                    { id: 'maintenance', label: 'Maintenance' }
+                ]
             }
         };
+
+        // Generate table rows
+        function generateTableRows() {
+            const roads = ['I-95', 'I-405', 'I-10', 'I-75', 'I-80', 'I-90', 'US-101', 'US-1'];
+            const eventTypes = ['Roadwork', 'Closure', 'Incident', 'Maintenance'];
+            const severities = ['Low', 'Medium', 'High', 'Critical'];
+            const descriptions = [
+                'Lane closure due to construction',
+                'Bridge repair in progress',
+                'Scheduled maintenance work',
+                'Emergency road repair',
+                'Road resurfacing project'
+            ];
+
+            const rows = [];
+            for (let i = 0; i < 10; i++) {
+                const startDate = new Date(2024, Math.floor(Math.random() * 12), Math.floor(Math.random() * 28) + 1);
+                rows.push({
+                    id: `EVT-${1000 + i}`,
+                    road_name: roads[Math.floor(Math.random() * roads.length)],
+                    event_type: eventTypes[Math.floor(Math.random() * eventTypes.length)],
+                    severity: severities[Math.floor(Math.random() * severities.length)],
+                    start_date: startDate.toISOString(),
+                    lanes_affected: Math.floor(Math.random() * 4) + 1,
+                    description: descriptions[Math.floor(Math.random() * descriptions.length)]
+                });
+            }
+            return rows;
+        }
+
+        // Generate timeline events
+        function generateTimelineEvents() {
+            const events = [];
+            const roads = ['I-95 Bridge Repair', 'I-405 Resurfacing', 'I-10 Lane Work', 'US-101 Maintenance', 'I-75 Construction'];
+            const groups = ['roadwork', 'closure', 'maintenance'];
+            const colors = {
+                roadwork: '#3b82f6',
+                closure: '#ef4444',
+                maintenance: '#10b981'
+            };
+
+            for (let i = 0; i < 15; i++) {
+                const startMonth = Math.floor(Math.random() * 10);
+                const startDay = Math.floor(Math.random() * 28) + 1;
+                const duration = Math.floor(Math.random() * 60) + 14; // 2-10 weeks
+                const start = new Date(2024, startMonth, startDay);
+                const end = new Date(start.getTime() + duration * 24 * 60 * 60 * 1000);
+                const group = groups[Math.floor(Math.random() * groups.length)];
+
+                events.push({
+                    id: `event-${i}`,
+                    start: start.toISOString().split('T')[0],
+                    end: end.toISOString().split('T')[0],
+                    label: roads[Math.floor(Math.random() * roads.length)],
+                    group: group,
+                    color: colors[group]
+                });
+            }
+            return events;
+        }
 
         // Generate random map features
         function generateMapFeatures() {
@@ -662,6 +999,209 @@
             setTimeout(() => map.invalidateSize(), 100);
         }
 
+        function renderTable(containerId, spec) {
+            const container = document.getElementById(containerId);
+            const tableId = `table-${containerId}`;
+
+            // Build header
+            const headerCells = spec.columns.map(col => {
+                const sortIcon = col.sortable ? getSortIcon(spec.sortBy?.column === col.key ? spec.sortBy.direction : null) : '';
+                const widthStyle = col.width ? ` style="width: ${col.width}"` : '';
+                const sortedClass = spec.sortBy?.column === col.key ? ` ri-table__th--sorted-${spec.sortBy.direction}` : '';
+                return `<th class="ri-table__th${col.sortable ? ' ri-table__th--sortable' : ''}${sortedClass}"${widthStyle}>
+                    <span class="ri-table__th-content">
+                        <span class="ri-table__th-label">${col.label}</span>
+                        ${sortIcon}
+                    </span>
+                </th>`;
+            }).join('');
+
+            // Build body
+            const bodyRows = spec.rows.map((row, idx) => {
+                const cells = spec.columns.map(col => {
+                    let value = row[col.key];
+                    let cellClass = `ri-table__td ri-table__td--${col.type}`;
+
+                    if (col.type === 'date' && value) {
+                        value = new Date(value).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+                    } else if (col.type === 'number' && typeof value === 'number') {
+                        value = value.toLocaleString();
+                    }
+
+                    return `<td class="${cellClass}">${value || '-'}</td>`;
+                }).join('');
+                return `<tr class="ri-table__tr" data-row="${idx}">${cells}</tr>`;
+            }).join('');
+
+            // Build pagination
+            let paginationHtml = '';
+            if (spec.pagination) {
+                const { page, pageSize, total } = spec.pagination;
+                const totalPages = Math.ceil(total / pageSize);
+                const start = (page - 1) * pageSize + 1;
+                const end = Math.min(page * pageSize, total);
+
+                paginationHtml = `
+                    <div class="ri-table__pagination">
+                        <div class="ri-table__pagination-info">
+                            Showing <strong>${start}</strong> to <strong>${end}</strong> of <strong>${total}</strong> results
+                        </div>
+                        <div class="ri-table__pagination-controls">
+                            <button class="ri-table__page-btn" ${page <= 1 ? 'disabled' : ''}>
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M10 12L6 8L10 4V12Z"/></svg>
+                            </button>
+                            ${Array.from({length: Math.min(5, totalPages)}, (_, i) => {
+                                const pageNum = i + 1;
+                                return `<button class="ri-table__page-btn${pageNum === page ? ' ri-table__page-btn--active' : ''}">${pageNum}</button>`;
+                            }).join('')}
+                            <button class="ri-table__page-btn" ${page >= totalPages ? 'disabled' : ''}>
+                                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M6 4L10 8L6 12V4Z"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = `
+                <div class="ri-table" id="${tableId}">
+                    <div class="ri-table__wrapper">
+                        <table class="ri-table__table">
+                            <thead class="ri-table__thead">
+                                <tr class="ri-table__tr">${headerCells}</tr>
+                            </thead>
+                            <tbody class="ri-table__tbody">${bodyRows}</tbody>
+                        </table>
+                    </div>
+                    ${paginationHtml}
+                </div>
+            `;
+        }
+
+        function getSortIcon(direction) {
+            if (direction === 'asc') {
+                return `<span class="ri-table__sort-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M6 2L10 7H2L6 2Z"/></svg></span>`;
+            } else if (direction === 'desc') {
+                return `<span class="ri-table__sort-icon"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M6 10L2 5H10L6 10Z"/></svg></span>`;
+            }
+            return `<span class="ri-table__sort-icon" style="opacity: 0.3"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M6 1L9 5H3L6 1Z"/><path d="M6 11L3 7H9L6 11Z"/></svg></span>`;
+        }
+
+        function renderTimeline(containerId, spec) {
+            const container = document.getElementById(containerId);
+            const timelineId = `timeline-${containerId}`;
+
+            const startDate = new Date(spec.timeRange.start);
+            const endDate = new Date(spec.timeRange.end);
+            const durationMs = endDate.getTime() - startDate.getTime();
+
+            // Generate month labels
+            const months = [];
+            const current = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+            while (current <= endDate) {
+                const position = (current.getTime() - startDate.getTime()) / durationMs * 100;
+                months.push({
+                    label: current.toLocaleDateString('en-US', { month: 'short' }),
+                    position: Math.max(0, position)
+                });
+                current.setMonth(current.getMonth() + 1);
+            }
+
+            const ticksHtml = months.map(m => `
+                <div class="ri-timeline__tick" style="left: ${m.position}%">
+                    <span class="ri-timeline__tick-label">${m.label}</span>
+                </div>
+            `).join('');
+
+            // Group events by group
+            const groupedEvents = {};
+            spec.events.forEach(event => {
+                const group = event.group || 'default';
+                if (!groupedEvents[group]) groupedEvents[group] = [];
+                groupedEvents[group].push(event);
+            });
+
+            // Render groups
+            const groupsHtml = (spec.groups || []).map(group => {
+                const events = groupedEvents[group.id] || [];
+                const rows = calculateEventRows(events, startDate, durationMs);
+
+                const rowsHtml = rows.map((row, rowIdx) => {
+                    const eventsHtml = row.map(event => {
+                        const eventStart = new Date(event.start);
+                        const eventEnd = event.end ? new Date(event.end) : new Date(eventStart.getTime() + 7 * 24 * 60 * 60 * 1000);
+                        const left = Math.max(0, (eventStart.getTime() - startDate.getTime()) / durationMs * 100);
+                        const width = Math.min(100 - left, (eventEnd.getTime() - eventStart.getTime()) / durationMs * 100);
+
+                        return `<div class="ri-timeline__event" style="left: ${left}%; width: ${Math.max(width, 1)}%; background-color: ${event.color || '#3b82f6'};" title="${event.label}">
+                            <span class="ri-timeline__event-label">${event.label}</span>
+                        </div>`;
+                    }).join('');
+
+                    return `<div class="ri-timeline__row">${eventsHtml}</div>`;
+                }).join('');
+
+                return `
+                    <div class="ri-timeline__group">
+                        <div class="ri-timeline__group-label">${group.label}</div>
+                        <div class="ri-timeline__group-content">${rowsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+
+            // Legend
+            const colors = {};
+            spec.events.forEach(e => { if (e.color && e.group) colors[e.group] = e.color; });
+            const legendHtml = Object.entries(colors).map(([group, color]) => `
+                <div class="ri-timeline__legend-item">
+                    <span class="ri-timeline__legend-color" style="background-color: ${color}"></span>
+                    <span class="ri-timeline__legend-label">${group}</span>
+                </div>
+            `).join('');
+
+            container.innerHTML = `
+                <div class="ri-timeline" id="${timelineId}">
+                    <div class="ri-timeline__container">
+                        <div class="ri-timeline__header">
+                            <div class="ri-timeline__scale">${ticksHtml}</div>
+                        </div>
+                        <div class="ri-timeline__body">${groupsHtml}</div>
+                    </div>
+                    <div class="ri-timeline__legend">
+                        <div class="ri-timeline__legend-items">${legendHtml}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function calculateEventRows(events, startDate, durationMs) {
+            const rows = [];
+            const sortedEvents = [...events].sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+
+            for (const event of sortedEvents) {
+                const eventStart = new Date(event.start).getTime();
+                const eventEnd = event.end ? new Date(event.end).getTime() : eventStart + 7 * 24 * 60 * 60 * 1000;
+
+                let placed = false;
+                for (let i = 0; i < rows.length; i++) {
+                    const canPlace = rows[i].every(existing => {
+                        const existingStart = new Date(existing.start).getTime();
+                        const existingEnd = existing.end ? new Date(existing.end).getTime() : existingStart + 7 * 24 * 60 * 60 * 1000;
+                        return eventEnd <= existingStart || eventStart >= existingEnd;
+                    });
+
+                    if (canPlace) {
+                        rows[i].push(event);
+                        placed = true;
+                        break;
+                    }
+                }
+
+                if (!placed) rows.push([event]);
+            }
+
+            return rows;
+        }
+
         // =============================================================================
         // Initialize
         // =============================================================================
@@ -678,6 +1218,12 @@
 
             // Render Map
             renderMap('map-container', sampleData.map);
+
+            // Render Table
+            renderTable('table-container', sampleData.table);
+
+            // Render Timeline
+            renderTimeline('timeline-container', sampleData.timeline);
 
             // Render Dashboard components
             renderChart('dashboard-chart', {

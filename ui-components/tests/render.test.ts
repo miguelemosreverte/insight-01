@@ -14,7 +14,9 @@ import {
 import { renderChartToHtml } from '../src/components/chart';
 import { renderMapToHtml, createPointFeature, createFeatureCollection, calculateBounds } from '../src/components/map';
 import { renderKpiToHtml, renderKpiRow } from '../src/components/kpi';
-import type { RenderSpec, ChartSpec, MapSpec, KpiSpec } from '../src/types';
+import { renderTableToHtml } from '../src/components/table';
+import { renderTimelineToHtml } from '../src/components/timeline';
+import type { RenderSpec, ChartSpec, MapSpec, KpiSpec, TableSpec, TimelineSpec } from '../src/types';
 
 // =============================================================================
 // Test Data
@@ -61,6 +63,39 @@ const sampleKpiSpec: KpiSpec = {
         value: 12,
         label: 'vs last week',
     },
+};
+
+const sampleTableSpec: TableSpec = {
+    columns: [
+        { key: 'id', label: 'ID', type: 'string' },
+        { key: 'road_name', label: 'Road', type: 'string', sortable: true },
+        { key: 'count', label: 'Count', type: 'number' },
+        { key: 'date', label: 'Date', type: 'date' },
+    ],
+    rows: [
+        { id: 'E001', road_name: 'I-95', count: 45, date: '2024-01-15T10:00:00Z' },
+        { id: 'E002', road_name: 'I-405', count: 32, date: '2024-01-16T10:00:00Z' },
+        { id: 'E003', road_name: 'I-10', count: 28, date: '2024-01-17T10:00:00Z' },
+    ],
+    pagination: { page: 1, pageSize: 10, total: 50 },
+    sortBy: { column: 'road_name', direction: 'asc' },
+};
+
+const sampleTimelineSpec: TimelineSpec = {
+    timeRange: {
+        start: '2024-01-01',
+        end: '2024-12-31',
+    },
+    events: [
+        { id: 'event-1', start: '2024-02-01', end: '2024-03-15', label: 'I-95 Bridge Repair', group: 'roadwork', color: '#3b82f6' },
+        { id: 'event-2', start: '2024-04-01', end: '2024-05-01', label: 'I-405 Resurfacing', group: 'maintenance', color: '#10b981' },
+        { id: 'event-3', start: '2024-06-15', end: '2024-07-30', label: 'I-10 Lane Closure', group: 'closure', color: '#ef4444' },
+    ],
+    groups: [
+        { id: 'roadwork', label: 'Roadworks' },
+        { id: 'maintenance', label: 'Maintenance' },
+        { id: 'closure', label: 'Closures' },
+    ],
 };
 
 const sampleRenderSpec: RenderSpec = {
@@ -475,7 +510,7 @@ describe('Main Render Functions', () => {
             expect(html).toContain('ri-kpi');
         });
 
-        it('should return placeholder for timeline type', () => {
+        it('should dispatch to timeline renderer for timeline type', () => {
             const timelineSpec: RenderSpec = {
                 type: 'timeline',
                 meta: {
@@ -491,10 +526,9 @@ describe('Main Render Functions', () => {
             };
             const html = renderToHtml(timelineSpec);
             expect(html).toContain('ri-timeline');
-            expect(html).toContain('coming soon');
         });
 
-        it('should return placeholder for table type', () => {
+        it('should dispatch to table renderer for table type', () => {
             const tableSpec: RenderSpec = {
                 type: 'table',
                 meta: {
@@ -510,7 +544,6 @@ describe('Main Render Functions', () => {
             };
             const html = renderToHtml(tableSpec);
             expect(html).toContain('ri-table');
-            expect(html).toContain('coming soon');
         });
 
         it('should wrap in standalone HTML document when requested', () => {

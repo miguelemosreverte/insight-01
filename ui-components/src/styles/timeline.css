@@ -1,0 +1,470 @@
+/**
+ * Road Intelligence Platform - Timeline Styles
+ * Styles for Gantt-style timeline visualization
+ */
+
+/* =============================================================================
+   Timeline Container
+   ============================================================================= */
+
+.ri-timeline {
+    background: var(--ri-color-background);
+    border-radius: var(--ri-border-radius);
+    box-shadow: var(--ri-shadow);
+    overflow: hidden;
+}
+
+.ri-timeline--bordered {
+    border: 1px solid var(--ri-color-border);
+    box-shadow: none;
+}
+
+/* =============================================================================
+   Timeline Container (Scrollable)
+   ============================================================================= */
+
+.ri-timeline__container {
+    overflow-x: auto;
+    min-height: 150px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.ri-timeline__container::-webkit-scrollbar {
+    height: 8px;
+}
+
+.ri-timeline__container::-webkit-scrollbar-track {
+    background: var(--ri-color-background-secondary);
+}
+
+.ri-timeline__container::-webkit-scrollbar-thumb {
+    background: var(--ri-color-border);
+    border-radius: 4px;
+}
+
+.ri-timeline__container::-webkit-scrollbar-thumb:hover {
+    background: var(--ri-color-text-muted);
+}
+
+/* =============================================================================
+   Timeline Header
+   ============================================================================= */
+
+.ri-timeline__header {
+    position: sticky;
+    top: 0;
+    background: var(--ri-color-background-secondary);
+    border-bottom: 1px solid var(--ri-color-border);
+    padding: var(--ri-spacing-2) var(--ri-spacing-4);
+    z-index: 10;
+    min-width: 600px;
+}
+
+.ri-timeline__scale {
+    position: relative;
+    height: 28px;
+}
+
+.ri-timeline__tick {
+    position: absolute;
+    top: 0;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ri-timeline__tick::after {
+    content: '';
+    position: absolute;
+    top: 20px;
+    width: 1px;
+    height: 8px;
+    background: var(--ri-color-border);
+}
+
+.ri-timeline__tick-label {
+    font-size: var(--ri-font-size-xs);
+    font-weight: var(--ri-font-weight-medium);
+    color: var(--ri-color-text-secondary);
+    white-space: nowrap;
+}
+
+/* =============================================================================
+   Timeline Body
+   ============================================================================= */
+
+.ri-timeline__body {
+    padding: var(--ri-spacing-4);
+    position: relative;
+    min-width: 600px;
+    min-height: 100px;
+}
+
+/* Grid lines */
+.ri-timeline__body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: var(--ri-spacing-4);
+    right: var(--ri-spacing-4);
+    bottom: 0;
+    background-image: repeating-linear-gradient(
+        90deg,
+        var(--ri-color-border-light) 0,
+        var(--ri-color-border-light) 1px,
+        transparent 1px,
+        transparent 10%
+    );
+    pointer-events: none;
+    opacity: 0.5;
+}
+
+/* =============================================================================
+   Timeline Rows
+   ============================================================================= */
+
+.ri-timeline__row {
+    position: relative;
+    height: 32px;
+    margin-bottom: var(--ri-spacing-1);
+}
+
+.ri-timeline__row:last-child {
+    margin-bottom: 0;
+}
+
+/* =============================================================================
+   Timeline Groups
+   ============================================================================= */
+
+.ri-timeline__group {
+    margin-bottom: var(--ri-spacing-4);
+}
+
+.ri-timeline__group:last-child {
+    margin-bottom: 0;
+}
+
+.ri-timeline__group-label {
+    font-size: var(--ri-font-size-xs);
+    font-weight: var(--ri-font-weight-semibold);
+    color: var(--ri-color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: var(--ri-spacing-2);
+    padding: 0 var(--ri-spacing-1);
+}
+
+.ri-timeline__group-content {
+    border-left: 3px solid var(--ri-color-primary);
+    padding-left: var(--ri-spacing-3);
+    margin-left: var(--ri-spacing-1);
+}
+
+/* =============================================================================
+   Timeline Events
+   ============================================================================= */
+
+.ri-timeline__event {
+    position: absolute;
+    height: 24px;
+    top: 4px;
+    border-radius: var(--ri-border-radius-sm);
+    display: flex;
+    align-items: center;
+    padding: 0 var(--ri-spacing-2);
+    cursor: pointer;
+    transition: all var(--ri-transition-fast);
+    overflow: hidden;
+    min-width: 4px;
+    box-shadow: var(--ri-shadow-sm);
+}
+
+.ri-timeline__event:hover {
+    opacity: 0.9;
+    box-shadow: var(--ri-shadow-md);
+    transform: translateY(-1px);
+    z-index: 5;
+}
+
+.ri-timeline__event:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--ri-color-background), 0 0 0 4px currentColor;
+    z-index: 5;
+}
+
+.ri-timeline__event-label {
+    font-size: 11px;
+    font-weight: var(--ri-font-weight-medium);
+    color: var(--ri-color-text-inverse);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+}
+
+/* Event Status Variants */
+.ri-timeline__event--active {
+    animation: ri-pulse 2s ease-in-out infinite;
+}
+
+.ri-timeline__event--completed {
+    opacity: 0.7;
+}
+
+@keyframes ri-pulse {
+    0%, 100% {
+        box-shadow: var(--ri-shadow-sm);
+    }
+    50% {
+        box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.3), var(--ri-shadow-sm);
+    }
+}
+
+/* =============================================================================
+   Timeline Legend
+   ============================================================================= */
+
+.ri-timeline__legend {
+    padding: var(--ri-spacing-3) var(--ri-spacing-4);
+    border-top: 1px solid var(--ri-color-border);
+    background: var(--ri-color-background-secondary);
+}
+
+.ri-timeline__legend:empty {
+    display: none;
+}
+
+.ri-timeline__legend-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ri-spacing-4);
+}
+
+.ri-timeline__legend-item {
+    display: flex;
+    align-items: center;
+    gap: var(--ri-spacing-2);
+    font-size: var(--ri-font-size-xs);
+    color: var(--ri-color-text-secondary);
+}
+
+.ri-timeline__legend-color {
+    width: 14px;
+    height: 14px;
+    border-radius: var(--ri-border-radius-sm);
+    flex-shrink: 0;
+}
+
+.ri-timeline__legend-label {
+    text-transform: capitalize;
+}
+
+/* =============================================================================
+   Timeline Tooltip (Native Title Fallback)
+   ============================================================================= */
+
+.ri-timeline__tooltip {
+    position: absolute;
+    z-index: 100;
+    background: var(--ri-color-text);
+    color: var(--ri-color-text-inverse);
+    padding: var(--ri-spacing-2) var(--ri-spacing-3);
+    border-radius: var(--ri-border-radius-sm);
+    font-size: var(--ri-font-size-xs);
+    max-width: 250px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--ri-transition-fast);
+    box-shadow: var(--ri-shadow-lg);
+}
+
+.ri-timeline__tooltip--visible {
+    opacity: 1;
+}
+
+.ri-timeline__tooltip-title {
+    font-weight: var(--ri-font-weight-semibold);
+    margin-bottom: var(--ri-spacing-1);
+}
+
+.ri-timeline__tooltip-date {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* =============================================================================
+   Empty State
+   ============================================================================= */
+
+.ri-timeline__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: var(--ri-spacing-8);
+    text-align: center;
+    min-height: 200px;
+}
+
+.ri-timeline__empty-icon {
+    margin-bottom: var(--ri-spacing-3);
+    color: var(--ri-color-text-muted);
+}
+
+.ri-timeline__empty-icon svg {
+    width: 48px;
+    height: 48px;
+}
+
+.ri-timeline__empty-text {
+    font-size: var(--ri-font-size-sm);
+    color: var(--ri-color-text-secondary);
+}
+
+/* =============================================================================
+   Loading State
+   ============================================================================= */
+
+.ri-timeline--loading .ri-timeline__body {
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ri-timeline__loader {
+    display: none;
+}
+
+.ri-timeline--loading .ri-timeline__loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ri-spacing-3);
+    color: var(--ri-color-text-secondary);
+}
+
+.ri-timeline__loader-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--ri-color-border);
+    border-top-color: var(--ri-color-primary);
+    border-radius: 50%;
+    animation: ri-spin 0.8s linear infinite;
+}
+
+/* =============================================================================
+   Controls (Zoom, Pan)
+   ============================================================================= */
+
+.ri-timeline__controls {
+    display: flex;
+    align-items: center;
+    gap: var(--ri-spacing-2);
+    padding: var(--ri-spacing-2) var(--ri-spacing-4);
+    border-bottom: 1px solid var(--ri-color-border);
+}
+
+.ri-timeline__control-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--ri-color-border);
+    background: var(--ri-color-background);
+    border-radius: var(--ri-border-radius-sm);
+    cursor: pointer;
+    transition: all var(--ri-transition-fast);
+    color: var(--ri-color-text);
+}
+
+.ri-timeline__control-btn:hover:not(:disabled) {
+    background: var(--ri-color-background-tertiary);
+    border-color: var(--ri-color-primary);
+    color: var(--ri-color-primary);
+}
+
+.ri-timeline__control-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.ri-timeline__control-btn svg {
+    width: 14px;
+    height: 14px;
+}
+
+/* =============================================================================
+   Responsive Adjustments
+   ============================================================================= */
+
+@media (max-width: 768px) {
+    .ri-timeline__header {
+        padding: var(--ri-spacing-2) var(--ri-spacing-3);
+    }
+
+    .ri-timeline__body {
+        padding: var(--ri-spacing-3);
+    }
+
+    .ri-timeline__event {
+        height: 20px;
+        top: 6px;
+    }
+
+    .ri-timeline__event-label {
+        font-size: 10px;
+    }
+
+    .ri-timeline__row {
+        height: 28px;
+    }
+
+    .ri-timeline__legend {
+        padding: var(--ri-spacing-2) var(--ri-spacing-3);
+    }
+
+    .ri-timeline__legend-items {
+        gap: var(--ri-spacing-3);
+    }
+}
+
+@media (max-width: 480px) {
+    .ri-timeline__tick-label {
+        font-size: 10px;
+    }
+
+    .ri-timeline__group-label {
+        font-size: 10px;
+    }
+}
+
+/* =============================================================================
+   Print Styles
+   ============================================================================= */
+
+@media print {
+    .ri-timeline {
+        box-shadow: none;
+        border: 1px solid var(--ri-color-border);
+    }
+
+    .ri-timeline__container {
+        overflow: visible;
+    }
+
+    .ri-timeline__event:hover {
+        transform: none;
+        box-shadow: var(--ri-shadow-sm);
+    }
+
+    .ri-timeline__controls {
+        display: none;
+    }
+
+    .ri-timeline__event--active {
+        animation: none;
+    }
+}
