@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'">
+    <title>Road Intelligence</title>
+    <link rel="stylesheet" href="./styles/main.css">
+</head>
+<body>
+    <div id="app" class="ri-app">
+        <!-- Sidebar: Conversation List -->
+        <aside class="ri-sidebar" id="sidebar">
+            <header class="ri-sidebar-header">
+                <h1 class="ri-logo">Road Intel</h1>
+                <button class="ri-btn ri-btn-new" id="new-conversation-btn" title="New Conversation">
+                    <span class="ri-icon">+</span>
+                </button>
+            </header>
+
+            <div class="ri-sidebar-content">
+                <nav class="ri-conversation-list" id="conversation-list">
+                    <!-- Conversation items will be rendered here -->
+                    <div class="ri-loading" id="conversations-loading">
+                        Loading conversations...
+                    </div>
+                </nav>
+            </div>
+
+            <footer class="ri-sidebar-footer">
+                <div class="ri-mode-indicator" id="mode-indicator">
+                    <!-- Will show "Dry Mode" when --dry flag is used -->
+                </div>
+                <button class="ri-btn ri-btn-export" id="export-all-btn" title="Export All">
+                    Export
+                </button>
+            </footer>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="ri-main" id="main">
+            <!-- Chat Header -->
+            <header class="ri-chat-header" id="chat-header">
+                <h2 class="ri-chat-title" id="chat-title">New Conversation</h2>
+                <div class="ri-chat-actions">
+                    <button class="ri-btn ri-btn-icon" id="memory-btn" title="Show Memory State">
+                        <span class="ri-icon">M</span>
+                    </button>
+                    <button class="ri-btn ri-btn-icon" id="export-btn" title="Export Chat">
+                        <span class="ri-icon">E</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Messages Container -->
+            <div class="ri-messages" id="messages">
+                <!-- Welcome message -->
+                <div class="ri-welcome" id="welcome-message">
+                    <h2>Welcome to Road Intelligence</h2>
+                    <p>Ask questions about road closures, roadworks, and traffic data.</p>
+                    <div class="ri-suggestions">
+                        <button class="ri-suggestion" data-query="Show me current roadworks in New Jersey">
+                            Roadworks in NJ
+                        </button>
+                        <button class="ri-suggestion" data-query="What are the major road closures this week?">
+                            Major closures
+                        </button>
+                        <button class="ri-suggestion" data-query="Show a timeline of I-95 incidents">
+                            I-95 timeline
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Messages will be rendered here -->
+            </div>
+
+            <!-- Input Area -->
+            <footer class="ri-input-area" id="input-area">
+                <form class="ri-input-form" id="input-form">
+                    <textarea
+                        class="ri-input"
+                        id="message-input"
+                        placeholder="Ask about road conditions, closures, or traffic data..."
+                        rows="1"
+                        autofocus
+                    ></textarea>
+                    <button type="submit" class="ri-btn ri-btn-send" id="send-btn" disabled>
+                        Send
+                    </button>
+                </form>
+                <div class="ri-input-hint">
+                    Press <kbd>Enter</kbd> to send, <kbd>Shift+Enter</kbd> for new line
+                </div>
+            </footer>
+        </main>
+
+        <!-- Memory Modal -->
+        <div class="ri-modal" id="memory-modal" hidden>
+            <div class="ri-modal-backdrop" data-close-modal></div>
+            <div class="ri-modal-content">
+                <header class="ri-modal-header">
+                    <h2>Memory State</h2>
+                    <button class="ri-btn ri-btn-close" data-close-modal>&times;</button>
+                </header>
+                <div class="ri-modal-body" id="memory-content">
+                    <!-- Memory state will be rendered here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div class="ri-toasts" id="toasts">
+            <!-- Toast notifications will be rendered here -->
+        </div>
+    </div>
+
+    <script src="./app.js" type="module"></script>
+</body>
+</html>

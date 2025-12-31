@@ -1,0 +1,81 @@
+{
+  "name": "@road-intel/electron-app",
+  "version": "0.1.0",
+  "description": "Interactive desktop application for the Road Intelligence Platform",
+  "private": true,
+  "main": "dist/main/index.js",
+  "type": "module",
+  "scripts": {
+    "dev": "npm run build && electron .",
+    "dev:dry": "npm run build && electron . --dry",
+    "build": "tsc",
+    "build:main": "tsc -p tsconfig.main.json",
+    "build:renderer": "tsc -p tsconfig.renderer.json",
+    "start": "electron .",
+    "start:dry": "electron . --dry",
+    "export": "electron . --export",
+    "export:chat": "electron . --export --chat",
+    "pack": "electron-builder --dir",
+    "dist": "electron-builder",
+    "dist:mac": "electron-builder --mac",
+    "dist:win": "electron-builder --win",
+    "dist:linux": "electron-builder --linux",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist static"
+  },
+  "dependencies": {
+    "@road-intel/claude-runner": "^0.1.0",
+    "@road-intel/ui-components": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "electron": "^28.0.0",
+    "electron-builder": "^24.9.1",
+    "typescript": "^5.3.0"
+  },
+  "build": {
+    "appId": "com.road-intel.desktop",
+    "productName": "Road Intelligence",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*",
+      "src/renderer/**/*.html",
+      "src/renderer/**/*.css"
+    ],
+    "mac": {
+      "category": "public.app-category.developer-tools",
+      "target": [
+        "dmg",
+        "zip"
+      ]
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Development"
+    },
+    "extraResources": [
+      {
+        "from": "static",
+        "to": "static",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ]
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
