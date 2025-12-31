@@ -2,9 +2,14 @@
  * Agent Workflow - Public API
  *
  * Agentic layer for natural language road data queries.
+ *
+ * @packageDocumentation
  */
 
+// =============================================================================
 // MCP Tools
+// =============================================================================
+
 export {
   TOOL_DEFINITIONS,
   ToolNames,
@@ -26,7 +31,10 @@ export {
   type ToolName,
 } from './mcp/tools.js';
 
+// =============================================================================
 // Query Templates
+// =============================================================================
+
 export {
   rankByRoad,
   clusterByGeohash,
@@ -44,7 +52,10 @@ export {
   type TrendByTimeParams,
 } from './query/templates.js';
 
+// =============================================================================
 // Query Builder
+// =============================================================================
+
 export {
   QueryBuilder,
   createQueryBuilder,
@@ -62,3 +73,51 @@ export {
   type GroupBy,
   type TimeBucket,
 } from './query/builder.js';
+
+// =============================================================================
+// Intent Parser
+// =============================================================================
+
+export {
+  IntentParser,
+  createParser,
+  parseQuery,
+  parseWithContext,
+  type ParserResult,
+  type ExtractedEntities,
+  type TimeReference,
+  type NumberEntity,
+} from './intent/parser.js';
+
+// =============================================================================
+// Drill-Down Engine
+// =============================================================================
+
+export {
+  DrillDownEngine,
+  createDrillDownEngine,
+  analyzeDrillDownOptions,
+  DRILL_DOWN_LEVELS,
+  type DrillDownLevel,
+  type DrillDownContext,
+  type DrillDownStep,
+  type DrillDownResult,
+  type DrillDownSuggestion,
+  type DrillDownAnalysis,
+} from './drilldown/engine.js';
+
+// =============================================================================
+// Response Composer
+// =============================================================================
+
+export {
+  ResponseComposer,
+  createResponseComposer,
+  composeResponse,
+  generateNarrative,
+  type ComposedResponse,
+  type VisualizationBlock,
+  type DrillDownOption,
+  type ResponseMetadata,
+  type ComposeOptions,
+} from './compose/response.js';
