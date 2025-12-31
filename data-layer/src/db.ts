@@ -1,6 +1,7 @@
 /**
  * Database class for SQLite data layer.
  * Uses sql.js for pure JavaScript SQLite operations.
+ * Provides a synchronous-style API after async initialization.
  */
 
 import initSqlJs, { Database as SqlJsDatabase } from 'sql.js';
@@ -63,23 +64,24 @@ export type QueryResult<T = Record<string, unknown>> = T[];
 
 /**
  * Database class for road events data layer.
+ * Uses sql.js for SQLite operations.
  *
  * @example
  * ```typescript
- * const db = new Database(':memory:');
- * await db.initialize();
+ * const db = await createDatabase(':memory:');
  * db.loadScenario('nj-highways');
  *
  * const results = db.query('SELECT * FROM road_events WHERE state = ?', ['NJ']);
  * ```
  */
-export class Database {
+export class RoadDatabase {
     private db: SqlJsDatabase | null = null;
     private readonly dbPath: string;
     private initialized: boolean = false;
 
     /**
      * Create a new Database instance.
+     * Note: Use createDatabase() factory function instead of constructor directly.
      *
      * @param dbPath - Path to SQLite database file, or ':memory:' for in-memory database
      */
@@ -89,7 +91,7 @@ export class Database {
 
     /**
      * Initialize the database with the shared schema.
-     * Reads schema from ../shared/schema.sql and executes it.
+     * Must be called before any other operations.
      */
     async initialize(): Promise<void> {
         if (this.initialized) {
@@ -106,11 +108,16 @@ export class Database {
             this.db = new SQL.Database();
         }
 
-        // Resolve schema path relative to project root
-        const schemaPath = join(__dirname, '..', '..', 'shared', 'schema.sql');
+        // Resolve schema path - first try src/schema.sql, then fall back to shared/schema.sql
+        let schemaPath = join(__dirname, 'schema.sql');
 
         if (!existsSync(schemaPath)) {
-            throw new Error(`Schema file not found at: ${schemaPath}`);
+            // Fall back to shared schema
+            schemaPath = join(__dirname, '..', '..', 'shared', 'schema.sql');
+        }
+
+        if (!existsSync(schemaPath)) {
+            throw new Error(`Schema file not found. Looked in: ${join(__dirname, 'schema.sql')} and ${join(__dirname, '..', '..', 'shared', 'schema.sql')}`);
         }
 
         const schema = readFileSync(schemaPath, 'utf-8');
@@ -169,6 +176,16 @@ export class Database {
         const lastInsertRowid = rowidResult.length > 0 ? (rowidResult[0].values[0][0] as number) : 0;
 
         return { changes, lastInsertRowid };
+    }
+
+    /**
+     * Execute multiple SQL statements (for running scripts like seed files).
+     *
+     * @param sql - SQL script containing multiple statements
+     */
+    execScript(sql: string): void {
+        this.ensureInitialized();
+        this.db!.run(sql);
     }
 
     /**
@@ -265,7 +282,7 @@ export class Database {
     getEventCount(): number {
         this.ensureInitialized();
         const result = this.db!.exec('SELECT COUNT(*) as count FROM road_events');
-        if (result.length === 0) {
+        if (result.length === 0 || result[0].values.length === 0) {
             return 0;
         }
         return result[0].values[0][0] as number;
@@ -385,3 +402,19 @@ export class Database {
         return indexes;
     }
 }
+
+/**
+ * Create a new database instance.
+ * This is the preferred way to create a database.
+ *
+ * @param dbPath - Path to SQLite database file, or ':memory:' for in-memory database
+ * @returns Promise that resolves to an initialized RoadDatabase instance
+ */
+export async function createDatabase(dbPath: string = ':memory:'): Promise<RoadDatabase> {
+    const db = new RoadDatabase(dbPath);
+    await db.initialize();
+    return db;
+}
+
+// Re-export Database type for backwards compatibility
+export { RoadDatabase as Database };

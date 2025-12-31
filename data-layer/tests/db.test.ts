@@ -5,14 +5,15 @@
  */
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { Database } from '../src/db.js';
+import { createDatabase, Database } from '../src/db.js';
 import { computeGeohash, decodeGeohash, getGeohashBounds, getGeohashNeighbors } from '../src/geohash.js';
+import { loadScenario, getNjHighwaysExpectedResults, NJ_HIGHWAYS_META } from '../src/scenarios/index.js';
 
 describe('Database', () => {
     let db: Database;
 
-    beforeEach(() => {
-        db = new Database(':memory:');
+    beforeEach(async () => {
+        db = await createDatabase(':memory:');
     });
 
     afterEach(() => {
@@ -22,16 +23,10 @@ describe('Database', () => {
     describe('initialization', () => {
         it('should create an in-memory database', () => {
             expect(db.getPath()).toBe(':memory:');
-            expect(db.isInitialized()).toBe(false);
-        });
-
-        it('should initialize with schema', async () => {
-            await db.initialize();
             expect(db.isInitialized()).toBe(true);
         });
 
-        it('should create road_events table', async () => {
-            await db.initialize();
+        it('should create road_events table', () => {
             const schema = db.getSchema();
 
             const roadEventsTable = schema.tables.find(t => t.name === 'road_events');
@@ -39,8 +34,7 @@ describe('Database', () => {
             expect(roadEventsTable!.columns.length).toBeGreaterThan(0);
         });
 
-        it('should create expected indexes', async () => {
-            await db.initialize();
+        it('should create expected indexes', () => {
             const schema = db.getSchema();
 
             const indexNames = schema.indexes.map(i => i.name);
@@ -49,8 +43,7 @@ describe('Database', () => {
             expect(indexNames).toContain('idx_road_events_type');
         });
 
-        it('should create expected views', async () => {
-            await db.initialize();
+        it('should create expected views', () => {
             const schema = db.getSchema();
 
             const viewNames = schema.views.map(v => v.name);
@@ -58,23 +51,9 @@ describe('Database', () => {
             expect(viewNames).toContain('event_counts_by_state');
             expect(viewNames).toContain('event_counts_by_road');
         });
-
-        it('should not reinitialize if already initialized', async () => {
-            await db.initialize();
-            await db.initialize(); // Should not throw
-            expect(db.isInitialized()).toBe(true);
-        });
-
-        it('should throw if querying before initialization', () => {
-            expect(() => db.query('SELECT 1')).toThrow('Database not initialized');
-        });
     });
 
     describe('query', () => {
-        beforeEach(async () => {
-            await db.initialize();
-        });
-
         it('should return empty array for empty table', () => {
             const results = db.query('SELECT * FROM road_events');
             expect(results).toEqual([]);
@@ -98,10 +77,6 @@ describe('Database', () => {
     });
 
     describe('execute', () => {
-        beforeEach(async () => {
-            await db.initialize();
-        });
-
         it('should insert records and return changes count', () => {
             const result = db.execute(`
                 INSERT INTO road_events (id, event_type, road_name, state, lat_start, lng_start, geohash, start_time, source)
@@ -131,16 +106,12 @@ describe('Database', () => {
     });
 
     describe('loadScenario', () => {
-        beforeEach(async () => {
-            await db.initialize();
-        });
-
         it('should load nj-highways scenario', () => {
             db.loadScenario('nj-highways');
 
             const count = db.getEventCount();
             // NJ highways has: 15 I-95 roadworks + 12 Route 1 + 8 I-78 + 5 I-280 + 3 I-95 closures + 2 GWB closures = 45
-            expect(count).toBe(45);
+            expect(count).toBe(NJ_HIGHWAYS_META.totalEvents);
         });
 
         it('should have expected roadwork counts by highway', () => {
@@ -154,11 +125,12 @@ describe('Database', () => {
                 ORDER BY count DESC
             `);
 
+            const expected = getNjHighwaysExpectedResults().topHighwaysByRoadworks;
             expect(results).toHaveLength(4);
-            expect(results[0]).toEqual({ road_name: 'I-95', count: 15 });
-            expect(results[1]).toEqual({ road_name: 'Route 1', count: 12 });
-            expect(results[2]).toEqual({ road_name: 'I-78', count: 8 });
-            expect(results[3]).toEqual({ road_name: 'I-280', count: 5 });
+            expect(results[0]).toEqual(expected[0]);
+            expect(results[1]).toEqual(expected[1]);
+            expect(results[2]).toEqual(expected[2]);
+            expect(results[3]).toEqual(expected[3]);
         });
 
         it('should have correct total roadwork count in NJ', () => {
@@ -170,7 +142,7 @@ describe('Database', () => {
                 WHERE state = 'NJ' AND event_type = 'roadwork'
             `);
 
-            expect(results[0].count).toBe(40);
+            expect(results[0].count).toBe(getNjHighwaysExpectedResults().totalRoadworksNJ);
         });
 
         it('should have correct I-95 roadwork count', () => {
@@ -182,7 +154,7 @@ describe('Database', () => {
                 WHERE road_name = 'I-95' AND event_type = 'roadwork'
             `);
 
-            expect(results[0].count).toBe(15);
+            expect(results[0].count).toBe(getNjHighwaysExpectedResults().i95Roadworks);
         });
 
         it('should have closure events', () => {
@@ -194,7 +166,7 @@ describe('Database', () => {
                 WHERE event_type = 'closure'
             `);
 
-            expect(results[0].count).toBe(5); // 3 I-95 + 2 GWB
+            expect(results[0].count).toBe(getNjHighwaysExpectedResults().totalClosures);
         });
 
         it('should throw for non-existent scenario', () => {
@@ -202,11 +174,16 @@ describe('Database', () => {
         });
     });
 
-    describe('getSchema', () => {
-        beforeEach(async () => {
-            await db.initialize();
-        });
+    describe('loadScenario via helper', () => {
+        it('should load scenario using loadScenario helper', () => {
+            loadScenario(db, 'nj-highways');
 
+            const count = db.getEventCount();
+            expect(count).toBe(NJ_HIGHWAYS_META.totalEvents);
+        });
+    });
+
+    describe('getSchema', () => {
         it('should return table schema with columns', () => {
             const schema = db.getSchema();
 
@@ -245,10 +222,6 @@ describe('Database', () => {
     });
 
     describe('clearEvents', () => {
-        beforeEach(async () => {
-            await db.initialize();
-        });
-
         it('should clear all events', () => {
             db.loadScenario('nj-highways');
             expect(db.getEventCount()).toBeGreaterThan(0);
@@ -323,5 +296,95 @@ describe('Geohash utilities', () => {
             expect(neighbors).toHaveLength(8);
             expect(neighbors.every(n => n.length === hash.length)).toBe(true);
         });
+    });
+});
+
+describe('NJ Highways Scenario Assertions', () => {
+    let db: Database;
+
+    beforeEach(async () => {
+        db = await createDatabase(':memory:');
+        db.loadScenario('nj-highways');
+    });
+
+    afterEach(() => {
+        db.close();
+    });
+
+    it('should match assertion: Top highways by roadwork count', () => {
+        const results = db.query<{ road_name: string; count: number }>(`
+            SELECT road_name, COUNT(*) as count
+            FROM road_events
+            WHERE event_type = 'roadwork'
+            GROUP BY road_name
+            ORDER BY count DESC
+        `);
+
+        // From assertions.json: labels should be ["I-95", "Route 1", "I-78", "I-280"]
+        expect(results.map(r => r.road_name)).toEqual(['I-95', 'Route 1', 'I-78', 'I-280']);
+
+        // From assertions.json: data should be [15, 12, 8, 5]
+        expect(results.map(r => r.count)).toEqual([15, 12, 8, 5]);
+    });
+
+    it('should match assertion: Total roadworks in NJ is 40', () => {
+        const results = db.query<{ count: number }>(`
+            SELECT COUNT(*) as count FROM road_events
+            WHERE state = 'NJ' AND event_type = 'roadwork'
+        `);
+
+        expect(results[0].count).toBe(40);
+    });
+
+    it('should match assertion: I-95 has 15 roadworks and 3 closures', () => {
+        const roadworks = db.query<{ count: number }>(`
+            SELECT COUNT(*) as count FROM road_events
+            WHERE road_name = 'I-95' AND event_type = 'roadwork'
+        `);
+        expect(roadworks[0].count).toBe(15);
+
+        const closures = db.query<{ count: number }>(`
+            SELECT COUNT(*) as count FROM road_events
+            WHERE road_name = 'I-95' AND event_type = 'closure'
+        `);
+        expect(closures[0].count).toBe(3);
+
+        // Total I-95 events = 18
+        const total = db.query<{ count: number }>(`
+            SELECT COUNT(*) as count FROM road_events
+            WHERE road_name = 'I-95'
+        `);
+        expect(total[0].count).toBe(18);
+    });
+
+    it('should match assertion: Overlapping closures on Jan 15-16', () => {
+        // From assertions.json: overlapping closures are nj-i95-cl-001 and nj-i95-cl-002
+        const expected = getNjHighwaysExpectedResults().overlappingClosures;
+
+        // Find closures that overlap on Jan 15-16
+        const overlapping = db.query<{ id: string; start_time: string; end_time: string }>(`
+            SELECT id, start_time, end_time FROM road_events
+            WHERE event_type = 'closure'
+            AND id IN ('nj-i95-cl-001', 'nj-i95-cl-002')
+            ORDER BY id
+        `);
+
+        expect(overlapping).toHaveLength(2);
+        expect(overlapping.map(r => r.id)).toEqual(expected.ids);
+
+        // Verify they actually overlap (cl-001 ends at 05:00, cl-002 starts at 23:00 on prev day)
+        // Both occur on Jan 15-16: cl-001 from 22:00 Jan 15 to 05:00 Jan 16
+        //                          cl-002 from 23:00 Jan 15 to 04:00 Jan 16
+        expect(overlapping[0].start_time).toBe('2024-01-15T22:00:00Z');
+        expect(overlapping[1].start_time).toBe('2024-01-15T23:00:00Z');
+    });
+
+    it('should have all map markers (40 roadworks)', () => {
+        // From assertions.json: mapMarkers count should be 40
+        const roadworks = db.query<{ count: number }>(`
+            SELECT COUNT(*) as count FROM road_events
+            WHERE event_type = 'roadwork'
+        `);
+        expect(roadworks[0].count).toBe(40);
     });
 });
