@@ -1,0 +1,26 @@
+{
+  "name": "@road-intel/query-serializer",
+  "version": "0.1.0",
+  "description": "Transforms SQL query results into render-ready formats",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "ngeohash": "^0.6.3"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.13",
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0",
+    "vitest": "^1.1.0"
+  },
+  "peerDependencies": {
+    "@road-intel/data-layer": "^0.1.0"
+  }
+}

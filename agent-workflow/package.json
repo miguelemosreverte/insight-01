@@ -1,0 +1,31 @@
+{
+  "name": "@road-intel/agent-workflow",
+  "version": "0.1.0",
+  "description": "Agentic layer for natural language road data queries",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc --noEmit",
+    "start": "tsx src/index.ts",
+    "mcp": "tsx src/mcp/server.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.32.0",
+    "@modelcontextprotocol/sdk": "^1.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "tsx": "^4.7.0",
+    "typescript": "^5.3.0",
+    "vitest": "^1.1.0"
+  },
+  "peerDependencies": {
+    "@road-intel/data-layer": "^0.1.0",
+    "@road-intel/query-serializer": "^0.1.0",
+    "@road-intel/ui-components": "^0.1.0"
+  }
+}

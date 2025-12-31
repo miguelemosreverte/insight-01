@@ -1,0 +1,131 @@
+{
+  "$schema": "./assertions.schema.json",
+  "scenario": "nj-highways",
+  "description": "NJ Highway Analysis - verifies correct processing of NJ road data",
+  "queries": [
+    {
+      "id": "01-initial",
+      "query": "What highways have the most roadworks in New Jersey?",
+      "assertions": [
+        {
+          "type": "contains",
+          "description": "Response includes a chart visualization",
+          "selector": ".ri-chart",
+          "expected": true
+        },
+        {
+          "type": "contains",
+          "description": "Response includes a map visualization",
+          "selector": ".ri-map",
+          "expected": true
+        },
+        {
+          "type": "chartData",
+          "description": "Bar chart shows correct ranking",
+          "selector": ".ri-chart[data-type='bar']",
+          "expected": {
+            "labels": ["I-95", "Route 1", "I-78", "I-280"],
+            "datasets": [
+              {
+                "label": "Roadwork Count",
+                "data": [15, 12, 8, 5]
+              }
+            ]
+          }
+        },
+        {
+          "type": "mapMarkers",
+          "description": "Map shows all roadworks",
+          "selector": ".ri-map",
+          "expected": {
+            "count": 40,
+            "bounds": [[40.2, -74.8], [40.9, -73.9]]
+          }
+        },
+        {
+          "type": "textContains",
+          "description": "Summary mentions I-95 as top highway",
+          "expected": "I-95"
+        },
+        {
+          "type": "textContains",
+          "description": "Summary mentions total count",
+          "expected": "40"
+        }
+      ]
+    },
+    {
+      "id": "02-drilldown",
+      "query": "Tell me more about I-95",
+      "assertions": [
+        {
+          "type": "contains",
+          "description": "Response includes timeline",
+          "selector": ".ri-timeline",
+          "expected": true
+        },
+        {
+          "type": "contains",
+          "description": "Response includes KPI cards",
+          "selector": ".ri-kpi",
+          "expected": true
+        },
+        {
+          "type": "timelineEvents",
+          "description": "Timeline shows all I-95 events",
+          "selector": ".ri-timeline",
+          "expected": {
+            "count": 18,
+            "roads": ["I-95"]
+          }
+        },
+        {
+          "type": "kpiValue",
+          "description": "KPI shows roadwork count",
+          "selector": ".ri-kpi[data-metric='roadworks']",
+          "expected": {
+            "value": 15
+          }
+        },
+        {
+          "type": "kpiValue",
+          "description": "KPI shows closure count",
+          "selector": ".ri-kpi[data-metric='closures']",
+          "expected": {
+            "value": 3
+          }
+        }
+      ]
+    },
+    {
+      "id": "03-insight",
+      "query": "Are there any overlapping closures?",
+      "assertions": [
+        {
+          "type": "contains",
+          "description": "Response includes timeline with overlaps highlighted",
+          "selector": ".ri-timeline",
+          "expected": true
+        },
+        {
+          "type": "textContains",
+          "description": "Response mentions overlapping closures",
+          "expected": "overlap"
+        },
+        {
+          "type": "textContains",
+          "description": "Response mentions the date of overlap",
+          "expected": "January 15"
+        },
+        {
+          "type": "overlappingEvents",
+          "description": "Identifies the 2 overlapping closures on Jan 15-16",
+          "expected": {
+            "count": 2,
+            "ids": ["nj-i95-cl-001", "nj-i95-cl-002"]
+          }
+        }
+      ]
+    }
+  ]
+}

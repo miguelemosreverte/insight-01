@@ -1,0 +1,16 @@
+{
+  "name": "@road-intel/shared",
+  "version": "0.1.0",
+  "description": "Shared contracts for the Road Intelligence Platform",
+  "type": "module",
+  "main": "dist/types.js",
+  "types": "dist/types.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/geojson": "^7946.0.13",
+    "typescript": "^5.3.0"
+  }
+}

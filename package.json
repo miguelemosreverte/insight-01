@@ -1,0 +1,26 @@
+{
+  "name": "road-intelligence-platform",
+  "version": "0.1.0",
+  "description": "Multi-agent system for analyzing road closures and roadworks data",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "data-layer",
+    "query-serializer",
+    "ui-components",
+    "agent-workflow"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspaces",
+    "test:e2e": "node scripts/run-e2e.js",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
