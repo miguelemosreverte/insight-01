@@ -1,5 +1,30 @@
 # Agent Workflow
 
+## Current Status: 🔨 IN DEVELOPMENT
+
+**Version**: 0.0.0 (not yet released)
+**Merged to Main**: No
+**Last Updated**: -
+
+### What's Ready
+- [ ] MCP tool definitions
+- [ ] Intent parser
+- [ ] Query builder
+- [ ] Drill-down engine
+- [ ] Response composer
+- [ ] System prompts
+
+### Dependencies
+- data-layer (query execution)
+- query-serializer (visualization)
+- ui-components (HTML rendering)
+
+### Used By
+- scenarios (E2E testing)
+- End users (via Claude Code)
+
+---
+
 Agentic layer that translates natural language queries into road data insights.
 
 ## Objectives

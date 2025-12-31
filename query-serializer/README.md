@@ -1,5 +1,29 @@
 # Query Serializer
 
+## Current Status: 🔨 IN DEVELOPMENT
+
+**Version**: 0.0.0 (not yet released)
+**Merged to Main**: No
+**Last Updated**: -
+
+### What's Ready
+- [ ] Type definitions (RenderSpec, ChartSpec, etc.)
+- [ ] Chart serializer
+- [ ] Map serializer
+- [ ] Timeline serializer
+- [ ] KPI serializer
+- [ ] Sampling/limits enforcement
+
+### Dependencies
+- shared (types)
+- data-layer (query results format)
+
+### Used By
+- ui-components (consumes RenderSpec)
+- agent-workflow (visualize tool)
+
+---
+
 Transforms SQL query results into render-ready formats for visualization.
 
 ## Objectives

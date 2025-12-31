@@ -1,5 +1,26 @@
 # Data Layer
 
+## Current Status: 🔨 IN DEVELOPMENT
+
+**Version**: 0.0.0 (not yet released)
+**Merged to Main**: No
+**Last Updated**: -
+
+### What's Ready
+- [ ] SQLite schema implementation
+- [ ] Database connection utilities
+- [ ] NJ highways seed data
+- [ ] DOT API ingestion
+
+### Dependencies
+- None (foundation module)
+
+### Used By
+- query-serializer (needs query results)
+- agent-workflow (needs schema + query execution)
+
+---
+
 SQLite-based data layer for road closures and roadworks information.
 
 ## Objectives

@@ -135,6 +135,91 @@ gh pr create --base main --title "feat(module): description"
 
 The orchestrator reviews and merges PRs to maintain stability.
 
+## Release & Announcement Protocol
+
+**CRITICAL**: When you merge stable work to `main`, you MUST announce it so other agents can use your work.
+
+### Step 1: Merge to Main
+
+```bash
+# Ensure your work is stable and tested
+npm test
+
+# Merge to main
+git checkout main
+git pull origin main
+git merge your-branch-dev --no-ff -m "feat(module): description"
+git push origin main
+```
+
+### Step 2: Update CHANGELOG.md
+
+Add an entry to `/CHANGELOG.md` at the top:
+
+```markdown
+## [data-layer] v0.1.0 - 2024-01-15
+
+### Available for Use
+- SQLite schema implemented in `shared/schema.sql`
+- Seed data for NJ highways scenario
+- `createDatabase()` function exported from `data-layer/src/index.ts`
+
+### How Other Agents Can Use This
+```typescript
+import { createDatabase } from '@road-intel/data-layer';
+const db = createDatabase(':memory:');
+```
+
+### Breaking Changes
+- None (initial release)
+```
+
+### Step 3: Update Your Module's README
+
+Add a "Current Status" section at the top of your README:
+
+```markdown
+## Current Status: ✅ AVAILABLE
+
+**Version**: 0.1.0
+**Last Updated**: 2024-01-15
+**Merged to Main**: Yes
+
+### What's Ready
+- [x] SQLite schema
+- [x] NJ highways seed data
+- [ ] DOT API ingestion (in progress)
+```
+
+### Release Naming Convention
+
+```
+[module] v{major}.{minor}.{patch}
+
+v0.1.0 - First usable version (basic functionality)
+v0.2.0 - Additional features
+v1.0.0 - Production ready, all scenarios passing
+```
+
+### Announcement Checklist
+
+Before announcing a release, verify:
+
+- [ ] All tests pass (`npm test`)
+- [ ] Code compiles (`npm run build`)
+- [ ] Exports are correctly defined in `package.json`
+- [ ] Types are exported from `src/index.ts`
+- [ ] At least one scenario works end-to-end
+- [ ] CHANGELOG.md is updated
+- [ ] Module README shows "✅ AVAILABLE"
+
+### What to Include in Announcements
+
+1. **What's now available**: List specific functions, types, or capabilities
+2. **How to import/use it**: Code example
+3. **Dependencies**: What this module needs from others
+4. **Breaking changes**: If any previous contracts changed
+
 ## Conflict Resolution
 
 If shared files conflict:

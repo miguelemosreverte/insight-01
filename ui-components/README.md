@@ -1,5 +1,29 @@
 # UI Components
 
+## Current Status: 🔨 IN DEVELOPMENT
+
+**Version**: 0.0.0 (not yet released)
+**Merged to Main**: No
+**Last Updated**: -
+
+### What's Ready
+- [ ] Chart.js renderer
+- [ ] Leaflet map renderer
+- [ ] Timeline component
+- [ ] KPI card component
+- [ ] Table component
+- [ ] Showcase demo page
+
+### Dependencies
+- shared (RenderSpec types)
+- query-serializer (produces input specs)
+
+### Used By
+- agent-workflow (renderToHtml tool)
+- scenarios (E2E visual testing)
+
+---
+
 Rendering library for visualizing serialized road data.
 
 ## Objectives
