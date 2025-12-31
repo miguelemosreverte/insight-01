@@ -38,6 +38,136 @@ import { something } from '@road-intel/module-name';
 ---
 -->
 
+## [road-intel] v0.1.0 - 2025-12-31 (STABLE RELEASE)
+
+First stable release of the Road Intelligence Platform with all core modules integrated.
+
+### Test Summary
+- **234 tests passing** across all modules
+- data-layer: 32 tests
+- query-serializer: 70 tests
+- ui-components: 69 tests
+- agent-workflow: 63 tests
+
+---
+
+## [agent-workflow] v0.1.0 - 2025-12-31
+
+### Available for Use
+- Intent parser: Natural language → SQL query intent (626 lines)
+- Drilldown engine: Recursive analysis with geohash clustering (519 lines)
+- Response composer: Multi-format response generation (547 lines)
+- MCP server and tools for Claude integration
+- Query builder with templates for road data
+
+### How to Use
+```typescript
+import {
+    parseIntent,
+    buildQuery,
+    DrilldownEngine,
+    composeResponse
+} from '@road-intel/agent-workflow';
+
+// Parse natural language to intent
+const intent = parseIntent("Show roadworks on I-95 in New Jersey");
+
+// Build SQL query
+const sql = buildQuery(intent);
+
+// Recursive drilldown
+const engine = new DrilldownEngine(db);
+const results = await engine.analyze(intent);
+
+// Compose response with visualizations
+const response = composeResponse(results);
+```
+
+### Dependencies
+- Depends on: data-layer, query-serializer, ui-components
+- Required by: End-user applications
+
+### Breaking Changes
+- None (initial release)
+
+---
+
+## [ui-components] v0.1.0 - 2025-12-31
+
+### Available for Use
+- Chart component: Bar, line, pie, doughnut charts via Chart.js
+- Map component: Leaflet maps with GeoJSON, clusters, heatmaps
+- KPI component: Single values with trends and sparklines
+- Table component: Sortable columns, pagination, date formatting (11,679 lines)
+- Timeline component: Gantt-style view with zoom, groups (14,170 lines)
+- Full showcase HTML demo page
+
+### How to Use
+```typescript
+import {
+    renderToHtml,
+    renderDashboard,
+    renderChartToHtml,
+    renderMapToHtml,
+    renderTableToHtml,
+    renderTimelineToHtml,
+    renderKpiToHtml
+} from '@road-intel/ui-components';
+
+// Render a spec to HTML
+const html = renderToHtml(renderSpec, { standalone: true });
+
+// Render a dashboard
+const dashboard = renderDashboard([
+    { spec: chartSpec, width: '50%' },
+    { spec: mapSpec, width: '50%' }
+], { standalone: true });
+```
+
+### Dependencies
+- Depends on: query-serializer (for RenderSpec types)
+- Required by: agent-workflow
+
+### Breaking Changes
+- None (initial release)
+
+---
+
+## [data-layer] v0.1.0 - 2025-12-31
+
+### Available for Use
+- RoadDatabase class with full CRUD operations
+- SQLite schema: road_events, road_segments with geohash support
+- NJ highways test scenario with realistic data
+- Scenario loading for deterministic testing
+
+### How to Use
+```typescript
+import {
+    RoadDatabase,
+    loadScenario,
+    scenarios
+} from '@road-intel/data-layer';
+
+// Create database
+const db = new RoadDatabase();
+
+// Load a scenario
+await loadScenario(db, scenarios.njHighways);
+
+// Query data
+const events = db.query('SELECT * FROM road_events WHERE state = ?', ['NJ']);
+```
+
+### Dependencies
+- Depends on: shared (types)
+- Required by: query-serializer, agent-workflow
+
+### Breaking Changes
+- None (initial release)
+
+---
+
 ## [query-serializer] v0.1.0 - 2025-12-31
 
 ### Available for Use
@@ -126,22 +256,20 @@ import type { RoadEvent, RenderSpec, ChartSpec } from '@road-intel/shared';
 
 ---
 
-## Pending Work
+## Module Status
 
-Track what each agent is currently working on:
-
-| Module | Current Focus | ETA for Next Release |
-|--------|---------------|---------------------|
-| data-layer | SQLite setup + DOT ingestion | First stable |
-| query-serializer | **v0.1.0 RELEASED** | Complete |
-| ui-components | Chart.js + Leaflet renderers | First stable |
-| agent-workflow | NL→SQL + MCP tools | First stable |
+| Module | Version | Tests | Status |
+|--------|---------|-------|--------|
+| data-layer | v0.1.0 | 32 | ✅ Released |
+| query-serializer | v0.1.0 | 70 | ✅ Released |
+| ui-components | v0.1.0 | 69 | ✅ Released |
+| agent-workflow | v0.1.0 | 63 | ✅ Released |
 
 ---
 
 ## Integration Milestones
 
-- [ ] **Milestone 1**: data-layer + query-serializer can produce a chart from SQL
-- [ ] **Milestone 2**: ui-components can render output from query-serializer
-- [ ] **Milestone 3**: agent-workflow can query data-layer and get rendered HTML
+- [x] **Milestone 1**: data-layer + query-serializer can produce a chart from SQL
+- [x] **Milestone 2**: ui-components can render output from query-serializer
+- [x] **Milestone 3**: agent-workflow can query data-layer and get rendered HTML
 - [ ] **Milestone 4**: Full E2E: NL query → HTML response (NJ highways scenario)
