@@ -1,0 +1,311 @@
+/**
+ * Road Intelligence Platform - Chart Styles
+ * Styles for Chart.js wrapper component
+ */
+
+/* =============================================================================
+   Chart Container
+   ============================================================================= */
+
+.ri-chart {
+    background: var(--ri-color-background);
+    border-radius: var(--ri-border-radius);
+    box-shadow: var(--ri-shadow);
+    padding: var(--ri-spacing-4);
+    position: relative;
+}
+
+.ri-chart--fullwidth {
+    width: 100%;
+}
+
+.ri-chart--bordered {
+    border: 1px solid var(--ri-color-border);
+    box-shadow: none;
+}
+
+/* =============================================================================
+   Chart Header
+   ============================================================================= */
+
+.ri-chart__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--ri-spacing-4);
+}
+
+.ri-chart__title {
+    font-size: var(--ri-font-size-lg);
+    font-weight: var(--ri-font-weight-semibold);
+    color: var(--ri-color-text);
+    margin: 0;
+}
+
+.ri-chart__subtitle {
+    font-size: var(--ri-font-size-sm);
+    color: var(--ri-color-text-secondary);
+    margin-top: var(--ri-spacing-1);
+}
+
+.ri-chart__actions {
+    display: flex;
+    gap: var(--ri-spacing-2);
+}
+
+/* =============================================================================
+   Canvas Container
+   ============================================================================= */
+
+.ri-chart__canvas-container {
+    position: relative;
+    width: 100%;
+    height: 300px;
+}
+
+.ri-chart__canvas-container--sm {
+    height: 200px;
+}
+
+.ri-chart__canvas-container--lg {
+    height: 400px;
+}
+
+.ri-chart__canvas-container--xl {
+    height: 500px;
+}
+
+.ri-chart__canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* =============================================================================
+   Chart Legend (Custom)
+   ============================================================================= */
+
+.ri-chart__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ri-spacing-3);
+    margin-top: var(--ri-spacing-4);
+    padding-top: var(--ri-spacing-3);
+    border-top: 1px solid var(--ri-color-border-light);
+}
+
+.ri-chart__legend-item {
+    display: flex;
+    align-items: center;
+    gap: var(--ri-spacing-2);
+    font-size: var(--ri-font-size-sm);
+    color: var(--ri-color-text-secondary);
+    cursor: pointer;
+    transition: opacity var(--ri-transition-fast);
+}
+
+.ri-chart__legend-item:hover {
+    opacity: 0.7;
+}
+
+.ri-chart__legend-item--disabled {
+    opacity: 0.4;
+    text-decoration: line-through;
+}
+
+.ri-chart__legend-color {
+    width: 12px;
+    height: 12px;
+    border-radius: var(--ri-border-radius-sm);
+    flex-shrink: 0;
+}
+
+.ri-chart__legend-label {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 150px;
+}
+
+/* =============================================================================
+   Chart Footer
+   ============================================================================= */
+
+.ri-chart__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--ri-spacing-3);
+    padding-top: var(--ri-spacing-3);
+    border-top: 1px solid var(--ri-color-border-light);
+    font-size: var(--ri-font-size-xs);
+    color: var(--ri-color-text-muted);
+}
+
+.ri-chart__meta {
+    display: flex;
+    gap: var(--ri-spacing-4);
+}
+
+.ri-chart__meta-item {
+    display: flex;
+    align-items: center;
+    gap: var(--ri-spacing-1);
+}
+
+/* =============================================================================
+   Loading State
+   ============================================================================= */
+
+.ri-chart--loading .ri-chart__canvas-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ri-color-background-tertiary);
+    border-radius: var(--ri-border-radius-sm);
+}
+
+.ri-chart--loading .ri-chart__canvas {
+    display: none;
+}
+
+.ri-chart__loader {
+    display: none;
+}
+
+.ri-chart--loading .ri-chart__loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ri-spacing-3);
+    color: var(--ri-color-text-secondary);
+}
+
+.ri-chart__loader-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--ri-color-border);
+    border-top-color: var(--ri-color-primary);
+    border-radius: 50%;
+    animation: ri-spin 0.8s linear infinite;
+}
+
+/* =============================================================================
+   Error State
+   ============================================================================= */
+
+.ri-chart--error .ri-chart__canvas-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--ri-color-danger-light);
+    border-radius: var(--ri-border-radius-sm);
+}
+
+.ri-chart--error .ri-chart__canvas {
+    display: none;
+}
+
+.ri-chart__error {
+    display: none;
+    text-align: center;
+    padding: var(--ri-spacing-4);
+}
+
+.ri-chart--error .ri-chart__error {
+    display: block;
+}
+
+.ri-chart__error-icon {
+    color: var(--ri-color-danger);
+    font-size: var(--ri-font-size-2xl);
+    margin-bottom: var(--ri-spacing-2);
+}
+
+.ri-chart__error-message {
+    color: var(--ri-color-danger);
+    font-size: var(--ri-font-size-sm);
+}
+
+/* =============================================================================
+   Chart Type Variants
+   ============================================================================= */
+
+/* Bar Chart */
+.ri-chart[data-type="bar"] .ri-chart__canvas-container {
+    min-height: 250px;
+}
+
+/* Line Chart */
+.ri-chart[data-type="line"] .ri-chart__canvas-container {
+    min-height: 200px;
+}
+
+/* Pie/Doughnut Chart */
+.ri-chart[data-type="pie"] .ri-chart__canvas-container,
+.ri-chart[data-type="doughnut"] .ri-chart__canvas-container {
+    max-width: 400px;
+    margin: 0 auto;
+    aspect-ratio: 1;
+    height: auto;
+}
+
+/* Scatter Chart */
+.ri-chart[data-type="scatter"] .ri-chart__canvas-container {
+    min-height: 300px;
+}
+
+/* =============================================================================
+   Responsive Adjustments
+   ============================================================================= */
+
+@media (max-width: 768px) {
+    .ri-chart {
+        padding: var(--ri-spacing-3);
+    }
+
+    .ri-chart__header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: var(--ri-spacing-2);
+    }
+
+    .ri-chart__canvas-container {
+        height: 250px;
+    }
+
+    .ri-chart__legend {
+        justify-content: center;
+    }
+
+    .ri-chart__footer {
+        flex-direction: column;
+        gap: var(--ri-spacing-2);
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    .ri-chart__canvas-container {
+        height: 200px;
+    }
+
+    .ri-chart__title {
+        font-size: var(--ri-font-size-base);
+    }
+}
+
+/* =============================================================================
+   Print Styles
+   ============================================================================= */
+
+@media print {
+    .ri-chart {
+        box-shadow: none;
+        border: 1px solid var(--ri-color-border);
+        break-inside: avoid;
+    }
+
+    .ri-chart__actions {
+        display: none;
+    }
+}

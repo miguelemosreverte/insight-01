@@ -1,0 +1,402 @@
+/**
+ * Road Intelligence Platform - KPI Card Styles
+ * Styles for single-value KPI display component
+ */
+
+/* =============================================================================
+   KPI Container
+   ============================================================================= */
+
+.ri-kpi {
+    background: var(--ri-color-background);
+    border-radius: var(--ri-border-radius);
+    box-shadow: var(--ri-shadow);
+    padding: var(--ri-spacing-6);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.ri-kpi--bordered {
+    border: 1px solid var(--ri-color-border);
+    box-shadow: none;
+}
+
+.ri-kpi--compact {
+    padding: var(--ri-spacing-4);
+}
+
+.ri-kpi--horizontal {
+    display: flex;
+    align-items: center;
+    text-align: left;
+    gap: var(--ri-spacing-4);
+}
+
+/* =============================================================================
+   KPI Value
+   ============================================================================= */
+
+.ri-kpi__value {
+    font-size: var(--ri-font-size-4xl);
+    font-weight: var(--ri-font-weight-bold);
+    color: var(--ri-color-text);
+    line-height: var(--ri-line-height-tight);
+    letter-spacing: -0.02em;
+}
+
+.ri-kpi--compact .ri-kpi__value {
+    font-size: var(--ri-font-size-2xl);
+}
+
+.ri-kpi--horizontal .ri-kpi__value {
+    font-size: var(--ri-font-size-3xl);
+    flex-shrink: 0;
+}
+
+.ri-kpi__unit {
+    font-size: var(--ri-font-size-lg);
+    font-weight: var(--ri-font-weight-normal);
+    color: var(--ri-color-text-secondary);
+    margin-left: var(--ri-spacing-1);
+}
+
+.ri-kpi--compact .ri-kpi__unit {
+    font-size: var(--ri-font-size-sm);
+}
+
+/* =============================================================================
+   KPI Label
+   ============================================================================= */
+
+.ri-kpi__label {
+    font-size: var(--ri-font-size-sm);
+    font-weight: var(--ri-font-weight-medium);
+    color: var(--ri-color-text-secondary);
+    margin-top: var(--ri-spacing-2);
+}
+
+.ri-kpi--horizontal .ri-kpi__label {
+    margin-top: 0;
+}
+
+.ri-kpi__sublabel {
+    font-size: var(--ri-font-size-xs);
+    color: var(--ri-color-text-muted);
+    margin-top: var(--ri-spacing-1);
+}
+
+/* =============================================================================
+   KPI Trend
+   ============================================================================= */
+
+.ri-kpi__trend {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ri-spacing-1);
+    margin-top: var(--ri-spacing-3);
+    padding: var(--ri-spacing-1) var(--ri-spacing-2);
+    border-radius: var(--ri-border-radius-full);
+    font-size: var(--ri-font-size-xs);
+    font-weight: var(--ri-font-weight-medium);
+}
+
+.ri-kpi--compact .ri-kpi__trend {
+    margin-top: var(--ri-spacing-2);
+    padding: var(--ri-spacing-1);
+    font-size: 10px;
+}
+
+.ri-kpi--horizontal .ri-kpi__trend {
+    margin-top: var(--ri-spacing-2);
+}
+
+/* Trend Direction Variants */
+.ri-kpi__trend--up {
+    background-color: var(--ri-color-success-light);
+    color: #065f46;
+}
+
+.ri-kpi__trend--down {
+    background-color: var(--ri-color-danger-light);
+    color: #991b1b;
+}
+
+.ri-kpi__trend--flat {
+    background-color: var(--ri-color-background-tertiary);
+    color: var(--ri-color-text-secondary);
+}
+
+/* Inverted Trends (when down is good) */
+.ri-kpi--inverted .ri-kpi__trend--up {
+    background-color: var(--ri-color-danger-light);
+    color: #991b1b;
+}
+
+.ri-kpi--inverted .ri-kpi__trend--down {
+    background-color: var(--ri-color-success-light);
+    color: #065f46;
+}
+
+.ri-kpi__trend-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+}
+
+.ri-kpi__trend-icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+.ri-kpi__trend-value {
+    font-weight: var(--ri-font-weight-semibold);
+}
+
+.ri-kpi__trend-label {
+    color: inherit;
+    opacity: 0.8;
+}
+
+/* =============================================================================
+   KPI Sparkline
+   ============================================================================= */
+
+.ri-kpi__sparkline {
+    margin-top: var(--ri-spacing-4);
+    height: 40px;
+    width: 100%;
+}
+
+.ri-kpi--compact .ri-kpi__sparkline {
+    margin-top: var(--ri-spacing-3);
+    height: 30px;
+}
+
+.ri-kpi--horizontal .ri-kpi__sparkline {
+    margin-top: 0;
+    flex: 1;
+    min-width: 80px;
+    max-width: 150px;
+}
+
+.ri-kpi__sparkline canvas {
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* =============================================================================
+   KPI Icon
+   ============================================================================= */
+
+.ri-kpi__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    margin-bottom: var(--ri-spacing-3);
+    border-radius: var(--ri-border-radius);
+    background-color: var(--ri-color-primary-light);
+    color: var(--ri-color-primary);
+}
+
+.ri-kpi--horizontal .ri-kpi__icon {
+    margin-bottom: 0;
+    flex-shrink: 0;
+}
+
+.ri-kpi__icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+/* Icon Variants */
+.ri-kpi__icon--success {
+    background-color: var(--ri-color-success-light);
+    color: var(--ri-color-success);
+}
+
+.ri-kpi__icon--warning {
+    background-color: var(--ri-color-warning-light);
+    color: var(--ri-color-warning);
+}
+
+.ri-kpi__icon--danger {
+    background-color: var(--ri-color-danger-light);
+    color: var(--ri-color-danger);
+}
+
+/* =============================================================================
+   KPI Row Layout
+   ============================================================================= */
+
+.ri-kpi-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ri-spacing-4);
+}
+
+.ri-kpi-row .ri-kpi {
+    flex: 1;
+    min-width: 200px;
+}
+
+.ri-kpi-row--2 .ri-kpi {
+    flex-basis: calc(50% - var(--ri-spacing-2));
+    max-width: calc(50% - var(--ri-spacing-2));
+}
+
+.ri-kpi-row--3 .ri-kpi {
+    flex-basis: calc(33.333% - var(--ri-spacing-3));
+    max-width: calc(33.333% - var(--ri-spacing-3));
+}
+
+.ri-kpi-row--4 .ri-kpi {
+    flex-basis: calc(25% - var(--ri-spacing-3));
+    max-width: calc(25% - var(--ri-spacing-3));
+}
+
+/* =============================================================================
+   KPI Grid Layout
+   ============================================================================= */
+
+.ri-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--ri-spacing-4);
+}
+
+.ri-kpi-grid--2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.ri-kpi-grid--3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.ri-kpi-grid--4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+/* =============================================================================
+   Loading State
+   ============================================================================= */
+
+.ri-kpi--loading .ri-kpi__value,
+.ri-kpi--loading .ri-kpi__label,
+.ri-kpi--loading .ri-kpi__trend {
+    background: linear-gradient(
+        90deg,
+        var(--ri-color-background-tertiary) 25%,
+        var(--ri-color-background-secondary) 50%,
+        var(--ri-color-background-tertiary) 75%
+    );
+    background-size: 200% 100%;
+    animation: ri-shimmer 1.5s infinite;
+    color: transparent;
+    border-radius: var(--ri-border-radius-sm);
+}
+
+.ri-kpi--loading .ri-kpi__value {
+    min-width: 120px;
+    min-height: 44px;
+}
+
+.ri-kpi--loading .ri-kpi__label {
+    min-width: 100px;
+    min-height: 20px;
+}
+
+.ri-kpi--loading .ri-kpi__trend {
+    min-width: 80px;
+}
+
+@keyframes ri-shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* =============================================================================
+   Responsive Adjustments
+   ============================================================================= */
+
+@media (max-width: 768px) {
+    .ri-kpi {
+        padding: var(--ri-spacing-4);
+    }
+
+    .ri-kpi__value {
+        font-size: var(--ri-font-size-2xl);
+    }
+
+    .ri-kpi__unit {
+        font-size: var(--ri-font-size-sm);
+    }
+
+    .ri-kpi-row .ri-kpi,
+    .ri-kpi-row--2 .ri-kpi,
+    .ri-kpi-row--3 .ri-kpi,
+    .ri-kpi-row--4 .ri-kpi {
+        flex-basis: calc(50% - var(--ri-spacing-2));
+        max-width: calc(50% - var(--ri-spacing-2));
+        min-width: 150px;
+    }
+
+    .ri-kpi-grid--3,
+    .ri-kpi-grid--4 {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .ri-kpi__value {
+        font-size: var(--ri-font-size-xl);
+    }
+
+    .ri-kpi--horizontal {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .ri-kpi--horizontal .ri-kpi__sparkline {
+        max-width: 100%;
+    }
+
+    .ri-kpi-row .ri-kpi,
+    .ri-kpi-row--2 .ri-kpi,
+    .ri-kpi-row--3 .ri-kpi,
+    .ri-kpi-row--4 .ri-kpi {
+        flex-basis: 100%;
+        max-width: 100%;
+    }
+
+    .ri-kpi-grid,
+    .ri-kpi-grid--2,
+    .ri-kpi-grid--3,
+    .ri-kpi-grid--4 {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =============================================================================
+   Print Styles
+   ============================================================================= */
+
+@media print {
+    .ri-kpi {
+        box-shadow: none;
+        border: 1px solid var(--ri-color-border);
+        break-inside: avoid;
+    }
+
+    .ri-kpi__sparkline {
+        display: none;
+    }
+}
