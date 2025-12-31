@@ -182,10 +182,80 @@ export interface SerializeKpiRequest {
     options: KpiSerializerOptions;
 }
 
+// =============================================================================
+// Table Serializer Options
+// =============================================================================
+
+export interface TableSerializerOptions {
+    /** Column definitions - if not provided, columns are auto-detected */
+    columns?: import('../../shared/types.js').TableColumn[];
+    /** Title for the table */
+    title?: string;
+    /** Description */
+    description?: string;
+    /** Current page number (1-indexed) */
+    page?: number;
+    /** Number of rows per page */
+    pageSize?: number;
+    /** Maximum number of rows to include (for browser safety) */
+    maxRows?: number;
+    /** Column to sort by */
+    sortBy?: string;
+    /** Sort direction */
+    sortDirection?: 'asc' | 'desc';
+    /** Query execution time in milliseconds */
+    queryTimeMs?: number;
+}
+
+export interface SerializeTableRequest {
+    type: 'table';
+    data: QueryResult;
+    options: TableSerializerOptions;
+}
+
+// =============================================================================
+// Timeline Serializer Options
+// =============================================================================
+
+export interface TimelineSerializerOptions {
+    /** Field containing the event ID */
+    idField: string;
+    /** Field containing start time (ISO 8601) */
+    startField: string;
+    /** Field containing end time (ISO 8601), optional */
+    endField?: string;
+    /** Field for event label */
+    labelField: string;
+    /** Field for grouping events (e.g., by road, by type) */
+    groupField?: string;
+    /** Field for event color, or a static color */
+    colorField?: string;
+    /** Field for tooltip content */
+    tooltipField?: string;
+    /** Tooltip template (handlebars-style) */
+    tooltipTemplate?: string;
+    /** Title for the timeline */
+    title?: string;
+    /** Description */
+    description?: string;
+    /** Maximum number of events (for browser safety) */
+    maxEvents?: number;
+    /** Query execution time in milliseconds */
+    queryTimeMs?: number;
+}
+
+export interface SerializeTimelineRequest {
+    type: 'timeline';
+    data: QueryResult;
+    options: TimelineSerializerOptions;
+}
+
 export type SerializeRequest =
     | SerializeChartRequest
     | SerializeMapRequest
-    | SerializeKpiRequest;
+    | SerializeKpiRequest
+    | SerializeTableRequest
+    | SerializeTimelineRequest;
 
 // =============================================================================
 // Color Palette

@@ -12,6 +12,10 @@ import {
     toGeoJSON,
     toKpi,
     toAggregateKpi,
+    toTable,
+    toSimpleTable,
+    toTimeline,
+    toSimpleTimeline,
     sample,
     wouldSample,
     samplingRatio,
@@ -21,6 +25,8 @@ import type {
     ChartSpec,
     MapSpec,
     KpiSpec,
+    TableSpec,
+    TimelineSpec,
     RenderSpec,
 } from '../src/types.js';
 
@@ -755,5 +761,378 @@ describe('Edge Cases', () => {
         });
 
         expect(result.meta.queryTimeMs).toBe(125);
+    });
+});
+
+// =============================================================================
+// Table Serializer Tests
+// =============================================================================
+
+const sampleTableData = [
+    { id: '1', road_name: 'I-95', state: 'NJ', count: 47, start_time: '2024-01-15T10:00:00Z' },
+    { id: '2', road_name: 'I-78', state: 'NJ', count: 32, start_time: '2024-01-16T11:00:00Z' },
+    { id: '3', road_name: 'I-287', state: 'NJ', count: 28, start_time: '2024-01-17T12:00:00Z' },
+    { id: '4', road_name: 'Route 1', state: 'NJ', count: 25, start_time: '2024-01-18T13:00:00Z' },
+    { id: '5', road_name: 'Route 9', state: 'NJ', count: 20, start_time: '2024-01-19T14:00:00Z' },
+];
+
+describe('Table Serializers', () => {
+    describe('toTable', () => {
+        it('should create a valid table spec with auto-detected columns', () => {
+            const result = toTable(sampleTableData, {
+                title: 'Road Events',
+            });
+
+            expect(result.type).toBe('table');
+            expect(result.meta.title).toBe('Road Events');
+            expect(result.meta.totalRecords).toBe(5);
+
+            const tableData = result.data as TableSpec;
+            expect(tableData.columns).toBeDefined();
+            expect(tableData.columns.length).toBeGreaterThan(0);
+            expect(tableData.rows).toHaveLength(5);
+        });
+
+        it('should auto-detect column types', () => {
+            const result = toTable(sampleTableData);
+
+            const tableData = result.data as TableSpec;
+            const countColumn = tableData.columns.find((c) => c.key === 'count');
+            expect(countColumn?.type).toBe('number');
+
+            const roadColumn = tableData.columns.find((c) => c.key === 'road_name');
+            expect(roadColumn?.type).toBe('string');
+
+            const timeColumn = tableData.columns.find((c) => c.key === 'start_time');
+            expect(timeColumn?.type).toBe('date');
+        });
+
+        it('should paginate data correctly', () => {
+            const largeData = Array.from({ length: 100 }, (_, i) => ({
+                id: i,
+                value: i,
+            }));
+
+            const result = toTable(largeData, {
+                page: 2,
+                pageSize: 10,
+            });
+
+            const tableData = result.data as TableSpec;
+            expect(tableData.rows).toHaveLength(10);
+            expect(tableData.pagination).toEqual({
+                page: 2,
+                pageSize: 10,
+                total: 100,
+            });
+            // Second page should start at index 10
+            expect((tableData.rows[0] as { id: number }).id).toBe(10);
+        });
+
+        it('should handle page out of bounds', () => {
+            const result = toTable(sampleTableData, {
+                page: 100,
+                pageSize: 10,
+            });
+
+            const tableData = result.data as TableSpec;
+            // Should clamp to last page
+            expect(tableData.pagination?.page).toBe(1);
+        });
+
+        it('should sort data by column', () => {
+            const result = toTable(sampleTableData, {
+                sortBy: 'count',
+                sortDirection: 'desc',
+            });
+
+            const tableData = result.data as TableSpec;
+            expect(tableData.sortBy).toEqual({
+                column: 'count',
+                direction: 'desc',
+            });
+            // First row should be highest count
+            expect((tableData.rows[0] as { count: number }).count).toBe(47);
+        });
+
+        it('should handle empty data', () => {
+            const result = toTable([]);
+
+            const tableData = result.data as TableSpec;
+            expect(tableData.columns).toEqual([]);
+            expect(tableData.rows).toEqual([]);
+        });
+
+        it('should respect maxRows limit', () => {
+            const largeData = Array.from({ length: 200 }, (_, i) => ({
+                id: i,
+                value: i,
+            }));
+
+            const result = toTable(largeData, {
+                maxRows: 50,
+                pageSize: 100,
+            });
+
+            const tableData = result.data as TableSpec;
+            expect(tableData.rows.length).toBeLessThanOrEqual(50);
+        });
+
+        it('should use custom columns when provided', () => {
+            const result = toTable(sampleTableData, {
+                columns: [
+                    { key: 'road_name', label: 'Highway', type: 'string' },
+                    { key: 'count', label: 'Events', type: 'number' },
+                ],
+            });
+
+            const tableData = result.data as TableSpec;
+            expect(tableData.columns).toHaveLength(2);
+            expect(tableData.columns[0].label).toBe('Highway');
+        });
+    });
+
+    describe('toSimpleTable', () => {
+        it('should create a table without pagination', () => {
+            const result = toSimpleTable(sampleTableData);
+
+            const tableData = result.data as TableSpec;
+            expect(tableData.pagination).toBeUndefined();
+            expect(tableData.rows).toHaveLength(5);
+        });
+    });
+});
+
+// =============================================================================
+// Timeline Serializer Tests
+// =============================================================================
+
+const sampleTimelineData = [
+    {
+        id: 'evt1',
+        description: 'Road closure on I-95',
+        start_time: '2024-01-15T08:00:00Z',
+        end_time: '2024-01-15T18:00:00Z',
+        road_name: 'I-95',
+        event_type: 'closure',
+    },
+    {
+        id: 'evt2',
+        description: 'Roadwork on I-78',
+        start_time: '2024-01-16T09:00:00Z',
+        end_time: '2024-01-20T17:00:00Z',
+        road_name: 'I-78',
+        event_type: 'roadwork',
+    },
+    {
+        id: 'evt3',
+        description: 'Incident on Route 1',
+        start_time: '2024-01-17T14:00:00Z',
+        road_name: 'Route 1',
+        event_type: 'incident',
+    },
+];
+
+describe('Timeline Serializers', () => {
+    describe('toTimeline', () => {
+        it('should create a valid timeline spec', () => {
+            const result = toTimeline(sampleTimelineData, {
+                idField: 'id',
+                startField: 'start_time',
+                endField: 'end_time',
+                labelField: 'description',
+                title: 'Road Events Timeline',
+            });
+
+            expect(result.type).toBe('timeline');
+            expect(result.meta.title).toBe('Road Events Timeline');
+            expect(result.meta.totalRecords).toBe(3);
+
+            const timelineData = result.data as TimelineSpec;
+            expect(timelineData.events).toHaveLength(3);
+            expect(timelineData.timeRange).toBeDefined();
+            expect(timelineData.timeRange.start).toBeDefined();
+            expect(timelineData.timeRange.end).toBeDefined();
+        });
+
+        it('should handle events with grouping', () => {
+            const result = toTimeline(sampleTimelineData, {
+                idField: 'id',
+                startField: 'start_time',
+                labelField: 'description',
+                groupField: 'road_name',
+            });
+
+            const timelineData = result.data as TimelineSpec;
+            expect(timelineData.groups).toBeDefined();
+            expect(timelineData.groups).toHaveLength(3);
+
+            // Check events have group assignment
+            const event = timelineData.events[0];
+            expect(event.group).toBe('I-95');
+        });
+
+        it('should assign colors to groups', () => {
+            const result = toTimeline(sampleTimelineData, {
+                idField: 'id',
+                startField: 'start_time',
+                labelField: 'description',
+                groupField: 'road_name',
+            });
+
+            const timelineData = result.data as TimelineSpec;
+            // Events with same group should have same color
+            expect(timelineData.events[0].color).toBeDefined();
+        });
+
+        it('should calculate time range correctly', () => {
+            const result = toTimeline(sampleTimelineData, {
+                idField: 'id',
+                startField: 'start_time',
+                endField: 'end_time',
+                labelField: 'description',
+            });
+
+            const timelineData = result.data as TimelineSpec;
+            const startDate = new Date(timelineData.timeRange.start);
+            const endDate = new Date(timelineData.timeRange.end);
+
+            // Start should be the earliest event
+            expect(startDate.toISOString()).toBe('2024-01-15T08:00:00.000Z');
+            // End should be the latest end time
+            expect(endDate.toISOString()).toBe('2024-01-20T17:00:00.000Z');
+        });
+
+        it('should handle events without end time', () => {
+            const eventsWithoutEnd = [
+                { id: '1', start_time: '2024-01-15T08:00:00Z', label: 'Event 1' },
+                { id: '2', start_time: '2024-01-16T09:00:00Z', label: 'Event 2' },
+            ];
+
+            const result = toTimeline(eventsWithoutEnd, {
+                idField: 'id',
+                startField: 'start_time',
+                labelField: 'label',
+            });
+
+            const timelineData = result.data as TimelineSpec;
+            expect(timelineData.events[0].end).toBeUndefined();
+        });
+
+        it('should sample when exceeding limit', () => {
+            const manyEvents = Array.from({ length: 1000 }, (_, i) => ({
+                id: `event-${i}`,
+                start_time: new Date(2024, 0, 1 + i).toISOString(),
+                label: `Event ${i}`,
+            }));
+
+            const result = toTimeline(manyEvents, {
+                idField: 'id',
+                startField: 'start_time',
+                labelField: 'label',
+                maxEvents: 100,
+            });
+
+            expect(result.meta.totalRecords).toBe(1000);
+            expect(result.meta.sampledRecords).toBe(100);
+            expect(result.meta.truncated).toBe(true);
+
+            const timelineData = result.data as TimelineSpec;
+            expect(timelineData.events).toHaveLength(100);
+        });
+
+        it('should skip rows with invalid start times', () => {
+            const dataWithInvalidDates = [
+                { id: '1', start_time: '2024-01-15T08:00:00Z', label: 'Valid' },
+                { id: '2', start_time: 'not-a-date', label: 'Invalid' },
+                { id: '3', start_time: null, label: 'Null' },
+            ];
+
+            const result = toTimeline(dataWithInvalidDates, {
+                idField: 'id',
+                startField: 'start_time',
+                labelField: 'label',
+            });
+
+            const timelineData = result.data as TimelineSpec;
+            expect(timelineData.events).toHaveLength(1);
+        });
+
+        it('should handle tooltip template', () => {
+            const result = toTimeline(sampleTimelineData, {
+                idField: 'id',
+                startField: 'start_time',
+                labelField: 'description',
+                tooltipTemplate: '{{event_type}}: {{description}}',
+            });
+
+            const timelineData = result.data as TimelineSpec;
+            expect(timelineData.events[0].tooltip).toBe('closure: Road closure on I-95');
+        });
+
+        it('should handle empty data', () => {
+            const result = toTimeline([], {
+                idField: 'id',
+                startField: 'start_time',
+                labelField: 'label',
+            });
+
+            const timelineData = result.data as TimelineSpec;
+            expect(timelineData.events).toHaveLength(0);
+            expect(timelineData.timeRange).toBeDefined();
+        });
+    });
+
+    describe('toSimpleTimeline', () => {
+        it('should create a timeline from simple event objects', () => {
+            const events = [
+                { id: 'e1', start: '2024-01-15T08:00:00Z', end: '2024-01-15T10:00:00Z', label: 'Event 1' },
+                { id: 'e2', start: '2024-01-16T08:00:00Z', label: 'Event 2' },
+            ];
+
+            const result = toSimpleTimeline(events, { title: 'Simple Timeline' });
+
+            expect(result.type).toBe('timeline');
+            expect(result.meta.title).toBe('Simple Timeline');
+
+            const timelineData = result.data as TimelineSpec;
+            expect(timelineData.events).toHaveLength(2);
+        });
+    });
+});
+
+// =============================================================================
+// Serialize Function with Table and Timeline
+// =============================================================================
+
+describe('serialize with table and timeline', () => {
+    it('should dispatch to table serializer', () => {
+        const result = serialize({
+            type: 'table',
+            data: sampleTableData,
+            options: {
+                title: 'Test Table',
+            },
+        });
+
+        expect(result.type).toBe('table');
+        const tableData = result.data as TableSpec;
+        expect(tableData.rows).toHaveLength(5);
+    });
+
+    it('should dispatch to timeline serializer', () => {
+        const result = serialize({
+            type: 'timeline',
+            data: sampleTimelineData,
+            options: {
+                idField: 'id',
+                startField: 'start_time',
+                labelField: 'description',
+            },
+        });
+
+        expect(result.type).toBe('timeline');
+        const timelineData = result.data as TimelineSpec;
+        expect(timelineData.events).toHaveLength(3);
     });
 });

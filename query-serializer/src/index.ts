@@ -32,10 +32,14 @@ export type {
     ChartSerializerOptions,
     MapSerializerOptions,
     KpiSerializerOptions,
+    TableSerializerOptions,
+    TimelineSerializerOptions,
     SerializeRequest,
     SerializeChartRequest,
     SerializeMapRequest,
     SerializeKpiRequest,
+    SerializeTableRequest,
+    SerializeTimelineRequest,
     SampleOptions,
     SampleResult,
 } from './types.js';
@@ -46,6 +50,8 @@ export { DEFAULT_LIMITS, DEFAULT_COLORS, DEFAULT_MAP_STYLE } from './types.js';
 export { toBarChart, toLineChart, toPieChart, toDoughnutChart } from './serializers/chart.js';
 export { toGeoJSON, toHeatmap, toCluster } from './serializers/map.js';
 export { toKpi, toAggregateKpi } from './serializers/kpi.js';
+export { toTable, toSimpleTable } from './serializers/table.js';
+export { toTimeline, toSimpleTimeline } from './serializers/timeline.js';
 
 // Re-export sampling utilities
 export { sample, wouldSample, samplingRatio, sampleQueryResults } from './sampling.js';
@@ -58,11 +64,15 @@ import type {
     ChartSerializerOptions,
     MapSerializerOptions,
     KpiSerializerOptions,
+    TableSerializerOptions,
+    TimelineSerializerOptions,
 } from './types.js';
 
 import { toBarChart, toLineChart, toPieChart, toDoughnutChart } from './serializers/chart.js';
 import { toGeoJSON } from './serializers/map.js';
 import { toKpi } from './serializers/kpi.js';
+import { toTable } from './serializers/table.js';
+import { toTimeline } from './serializers/timeline.js';
 
 /**
  * Main serialization function that dispatches to the appropriate serializer
@@ -103,6 +113,27 @@ import { toKpi } from './serializers/kpi.js';
  *         format: 'number',
  *     },
  * });
+ *
+ * // Create a table
+ * const tableSpec = serialize({
+ *     type: 'table',
+ *     data: queryResults,
+ *     options: {
+ *         page: 1,
+ *         pageSize: 25,
+ *     },
+ * });
+ *
+ * // Create a timeline
+ * const timelineSpec = serialize({
+ *     type: 'timeline',
+ *     data: queryResults,
+ *     options: {
+ *         idField: 'id',
+ *         startField: 'start_time',
+ *         labelField: 'description',
+ *     },
+ * });
  * ```
  */
 export function serialize(request: SerializeRequest): RenderSpec {
@@ -115,6 +146,12 @@ export function serialize(request: SerializeRequest): RenderSpec {
 
         case 'kpi':
             return toKpi(request.data, request.options);
+
+        case 'table':
+            return toTable(request.data, request.options);
+
+        case 'timeline':
+            return toTimeline(request.data, request.options);
 
         default:
             // TypeScript exhaustiveness check
@@ -184,6 +221,26 @@ export function serializeKpi(
 ): RenderSpec {
     return toKpi(data, options);
 }
+
+export function serializeTable(
+    data: QueryResult,
+    options: TableSerializerOptions = {}
+): RenderSpec {
+    return toTable(data, options);
+}
+
+export function serializeTimeline(
+    data: QueryResult,
+    options: TimelineSerializerOptions
+): RenderSpec {
+    return toTimeline(data, options);
+}
+
+/**
+ * Alias exports for agent-workflow compatibility
+ */
+export const toChart = serializeBarChart;
+export const toMap = serializeMap;
 
 /**
  * Version information
