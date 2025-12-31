@@ -38,6 +38,70 @@ import { something } from '@road-intel/module-name';
 ---
 -->
 
+## [query-serializer] v0.1.0 - 2025-12-31
+
+### Available for Use
+- Main `serialize()` function - dispatches to appropriate serializer
+- Chart serializers: `toBarChart`, `toLineChart`, `toPieChart`, `toDoughnutChart`
+- Map serializers: `toGeoJSON`, `toHeatmap`, `toCluster`
+- KPI serializers: `toKpi`, `toAggregateKpi`
+- Table serializers: `toTable`, `toSimpleTable`
+- Timeline serializers: `toTimeline`, `toSimpleTimeline`
+- Sampling utilities: `sample`, `wouldSample`, `samplingRatio`
+- All RenderSpec types exported for type safety
+
+### How to Use
+```typescript
+import {
+    serialize,
+    toBarChart,
+    toGeoJSON,
+    toKpi,
+    toTable,
+    toTimeline,
+    DEFAULT_LIMITS
+} from '@road-intel/query-serializer';
+
+// Main serialize function
+const spec = serialize({
+    type: 'chart',
+    chartType: 'bar',
+    data: queryResults,
+    options: { xField: 'road_name', yField: 'count' }
+});
+
+// Direct serializer functions
+const chartSpec = toBarChart(data, { xField: 'name', yField: 'value' });
+const mapSpec = toGeoJSON(data, { latField: 'lat', lngField: 'lng' });
+const kpiSpec = toKpi(data, { valueField: 'total', label: 'Total' });
+const tableSpec = toTable(data, { page: 1, pageSize: 25 });
+const timelineSpec = toTimeline(data, {
+    idField: 'id',
+    startField: 'start_time',
+    labelField: 'description'
+});
+```
+
+### Browser Safety Limits
+```typescript
+const LIMITS = {
+    maxMapFeatures: 10_000,
+    maxChartPoints: 1_000,
+    maxTimelineEvents: 500,
+    maxTableRows: 100,
+    maxResponseSizeBytes: 2_000_000
+};
+```
+
+### Dependencies
+- Depends on: shared (types)
+- Required by: ui-components, agent-workflow
+
+### Breaking Changes
+- None (initial release)
+
+---
+
 ## [shared] v0.1.0 - Initial Scaffold
 
 ### Available for Use
@@ -69,7 +133,7 @@ Track what each agent is currently working on:
 | Module | Current Focus | ETA for Next Release |
 |--------|---------------|---------------------|
 | data-layer | SQLite setup + DOT ingestion | First stable |
-| query-serializer | SQL→RenderSpec transformation | First stable |
+| query-serializer | **v0.1.0 RELEASED** | Complete |
 | ui-components | Chart.js + Leaflet renderers | First stable |
 | agent-workflow | NL→SQL + MCP tools | First stable |
 

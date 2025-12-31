@@ -1,22 +1,23 @@
 # Query Serializer
 
-## Current Status: 🔨 IN DEVELOPMENT
+## Current Status: AVAILABLE
 
-**Version**: 0.0.0 (not yet released)
-**Merged to Main**: No
-**Last Updated**: -
+**Version**: 0.1.0
+**Merged to Main**: Yes
+**Last Updated**: 2025-12-31
 
 ### What's Ready
-- [ ] Type definitions (RenderSpec, ChartSpec, etc.)
-- [ ] Chart serializer
-- [ ] Map serializer
-- [ ] Timeline serializer
-- [ ] KPI serializer
-- [ ] Sampling/limits enforcement
+- [x] Type definitions (RenderSpec, ChartSpec, etc.)
+- [x] Chart serializers (bar, line, pie, doughnut)
+- [x] Map serializers (geojson, heatmap, cluster)
+- [x] Timeline serializer with grouping
+- [x] KPI serializer with trends and sparklines
+- [x] Table serializer with auto-columns and pagination
+- [x] Sampling/limits enforcement (70 tests passing)
 
 ### Dependencies
 - shared (types)
-- data-layer (query results format)
+- data-layer (query results format) - optional
 
 ### Used By
 - ui-components (consumes RenderSpec)
