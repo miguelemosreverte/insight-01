@@ -75,8 +75,8 @@ function createWindow(): BrowserWindow {
         },
     });
 
-    // Load the renderer HTML
-    const rendererPath = path.join(__dirname, '../renderer/index.html');
+    // Load the renderer HTML (from src since it's not compiled)
+    const rendererPath = path.join(__dirname, '../../src/renderer/index.html');
     window.loadFile(rendererPath);
 
     // Open DevTools in development
@@ -332,4 +332,5 @@ if (!gotTheLock) {
 }
 
 // Export for testing
-export { createWindow, parseCliArgs, AppFlags };
+export { createWindow, parseCliArgs };
+export type { AppFlags };

@@ -23,10 +23,7 @@
     "typecheck": "tsc --noEmit",
     "clean": "rm -rf dist static"
   },
-  "dependencies": {
-    "@road-intel/claude-runner": "^0.1.0",
-    "@road-intel/ui-components": "^0.1.0"
-  },
+  "dependencies": {},
   "devDependencies": {
     "@types/node": "^20.10.0",
     "electron": "^28.0.0",

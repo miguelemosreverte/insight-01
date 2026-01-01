@@ -4,7 +4,7 @@
  */
 
 import { ipcMain, BrowserWindow } from 'electron';
-import type { ConversationStorage, Conversation, Message } from './storage.js';
+import type { ConversationStorage, Message } from './storage.js';
 import type { StaticExporter } from './exporter.js';
 
 // =============================================================================
@@ -33,13 +33,7 @@ interface ClaudeResponse {
     }>;
 }
 
-// Placeholder for ClaudeRunner - will be implemented with @road-intel/claude-runner
-interface ClaudeRunner {
-    start(): Promise<void>;
-    stop(): Promise<void>;
-    send(content: string): Promise<ClaudeResponse>;
-    getMemory(): { summary: string; messages: Message[] };
-}
+import { agent } from './agent.js';
 
 // =============================================================================
 // State
@@ -47,44 +41,22 @@ interface ClaudeRunner {
 
 let storage: ConversationStorage;
 let exporter: StaticExporter;
-let runner: ClaudeRunner | null = null;
 let currentConversationId: string | null = null;
 let isDryMode = false;
 
 // =============================================================================
-// Claude Runner Integration
+// Agent Integration
 // =============================================================================
 
-async function initializeClaudeRunner(): Promise<void> {
-    // Placeholder: In production, this would import and initialize @road-intel/claude-runner
-    // const { ClaudeRunner } = await import('@road-intel/claude-runner');
-    // runner = new ClaudeRunner({
-    //     memory: {
-    //         maxMessages: 50,
-    //         compactionThreshold: 30,
-    //         summaryModel: 'haiku'
-    //     },
-    //     tools: ['query', 'render', 'drilldown', 'export'],
-    //     cwd: process.cwd()
-    // });
-    // await runner.start();
-
-    // Mock runner for development
-    runner = {
-        start: async () => {},
-        stop: async () => {},
-        send: async (content: string): Promise<ClaudeResponse> => {
-            // Mock response
-            return {
-                text: `Received: "${content}". This is a mock response. Connect @road-intel/claude-runner for real AI responses.`,
-                html: `<div class="ri-message"><p>Received: "${content}"</p><p>This is a mock response. Connect @road-intel/claude-runner for real AI responses.</p></div>`,
-                artifacts: [],
-            };
-        },
-        getMemory: () => ({
-            summary: 'No conversation history yet.',
-            messages: [],
-        }),
+async function processWithAgent(content: string): Promise<ClaudeResponse> {
+    const response = await agent.processMessage(content);
+    return {
+        text: response.text,
+        html: response.html,
+        artifacts: response.artifacts.map(a => ({
+            type: a.type,
+            data: a.data,
+        })),
     };
 }
 
@@ -101,8 +73,7 @@ export function setupIpcHandlers(
     exporter = exporterInstance;
     isDryMode = dryMode;
 
-    // Initialize Claude runner
-    initializeClaudeRunner().catch(console.error);
+    console.log('[IPC] Setting up handlers with Road Intel Agent');
 
     // --------------------------------------------------------------------------
     // Claude Handlers
@@ -112,7 +83,7 @@ export function setupIpcHandlers(
      * Handle sending a message to Claude
      * Channel: claude:send
      */
-    ipcMain.handle('claude:send', async (event, payload: ClaudeSendPayload) => {
+    ipcMain.handle('claude:send', async (_event, payload: ClaudeSendPayload) => {
         const { content, conversationId } = payload;
 
         try {
@@ -134,12 +105,8 @@ export function setupIpcHandlers(
             };
             await storage.addMessage(currentConversationId!, userMessage);
 
-            // Send to Claude
-            if (!runner) {
-                throw new Error('Claude runner not initialized');
-            }
-
-            const response = await runner.send(content);
+            // Process with Road Intel Agent
+            const response = await processWithAgent(content);
 
             // Add assistant message to storage
             const assistantMessage: Message = {
@@ -183,10 +150,7 @@ export function setupIpcHandlers(
      * Channel: claude:memory
      */
     ipcMain.handle('claude:memory', async () => {
-        if (!runner) {
-            return { summary: '', messages: [] };
-        }
-        return runner.getMemory();
+        return agent.getMemory();
     });
 
     // --------------------------------------------------------------------------
@@ -197,7 +161,7 @@ export function setupIpcHandlers(
      * Load a specific conversation
      * Channel: conversation:load
      */
-    ipcMain.handle('conversation:load', async (event, payload: ConversationLoadPayload) => {
+    ipcMain.handle('conversation:load', async (_event, payload: ConversationLoadPayload) => {
         try {
             const conversation = await storage.getConversation(payload.id);
             if (conversation) {
@@ -245,7 +209,7 @@ export function setupIpcHandlers(
      * Delete a conversation
      * Channel: conversation:delete
      */
-    ipcMain.handle('conversation:delete', async (event, payload: { id: string }) => {
+    ipcMain.handle('conversation:delete', async (_event, payload: { id: string }) => {
         try {
             await storage.deleteConversation(payload.id);
             if (currentConversationId === payload.id) {
@@ -263,7 +227,7 @@ export function setupIpcHandlers(
      * Clear current conversation messages
      * Channel: conversation:clear
      */
-    ipcMain.handle('conversation:clear', async (event, payload: { id: string }) => {
+    ipcMain.handle('conversation:clear', async (_event, payload: { id: string }) => {
         try {
             await storage.clearConversation(payload.id);
             return { success: true };
@@ -281,7 +245,7 @@ export function setupIpcHandlers(
      * Export conversations to static HTML
      * Channel: export:static
      */
-    ipcMain.handle('export:static', async (event, payload: ExportStaticPayload) => {
+    ipcMain.handle('export:static', async (_event, payload: ExportStaticPayload) => {
         try {
             if (payload.chatId) {
                 const outputPath = await exporter.exportConversation(payload.chatId);
@@ -362,10 +326,8 @@ function generateId(): string {
 // =============================================================================
 
 export async function cleanupIpcHandlers(): Promise<void> {
-    if (runner) {
-        await runner.stop();
-        runner = null;
-    }
+    // Reset agent state
+    agent.reset();
 
     // Remove all handlers
     ipcMain.removeHandler('claude:send');
