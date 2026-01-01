@@ -1,0 +1,152 @@
+{
+  "id": "002",
+  "name": "Treasure Hunt - Find the Ongoing Critical Event",
+  "tags": ["treasure-hunt", "critical", "ongoing", "proactive-insight"],
+  "treasure": {
+    "type": "ongoing_critical_event",
+    "event_id": "evt-nj-003",
+    "location": {
+      "state": "NJ",
+      "county": "Essex",
+      "road": "I-95"
+    },
+    "characteristics": {
+      "severity": "critical",
+      "end_time": null,
+      "ongoing": true,
+      "start_time": "2024-01-17T10:00:00Z"
+    },
+    "expected_insight": "Critical closure on I-95 in Essex County, NJ is still ongoing since January 17th"
+  },
+  "discovery_paths": [
+    {
+      "name": "via_severity",
+      "turns": [
+        {
+          "turn": 1,
+          "input": { "query": "Show me critical events" },
+          "expected": {
+            "intent": {
+              "type": "ranking",
+              "filters": { "severity": "critical" }
+            },
+            "results": {
+              "totalEvents": 2,
+              "events": [
+                { "id": "evt-nj-003", "ongoing": true },
+                { "id": "evt-ny-002", "ongoing": false }
+              ]
+            },
+            "mustSurfaceTreasure": true,
+            "treasureInsight": {
+              "type": "ongoing_alert",
+              "message": "1 of 2 critical events is still ongoing"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "via_state_drilldown",
+      "turns": [
+        {
+          "turn": 1,
+          "input": { "query": "Show me an overview of road events" },
+          "expected": {
+            "intent": { "type": "summary" },
+            "results": {
+              "totalEvents": 12,
+              "byState": { "NJ": 8, "NY": 2, "PA": 2 }
+            },
+            "mustSurfaceTreasure": false,
+            "suggestions": { "mustInclude": ["NJ"] }
+          }
+        },
+        {
+          "turn": 2,
+          "input": { "query": "Tell me more about NJ" },
+          "expected": {
+            "intent": {
+              "type": "ranking",
+              "filters": { "state": "NJ" }
+            },
+            "results": {
+              "totalEvents": 8,
+              "bySeverity": { "critical": 1, "high": 2, "medium": 3, "low": 2 }
+            },
+            "mustSurfaceTreasure": true,
+            "treasureInsight": {
+              "type": "critical_count",
+              "message": "NJ has 1 critical event"
+            }
+          }
+        },
+        {
+          "turn": 3,
+          "input": { "query": "What's the critical event?" },
+          "expected": {
+            "intent": {
+              "type": "detail",
+              "filters": { "state": "NJ", "severity": "critical" }
+            },
+            "results": {
+              "events": [{ "id": "evt-nj-003" }]
+            },
+            "mustSurfaceTreasure": true,
+            "treasureInsight": {
+              "type": "full_details",
+              "message": "Emergency pothole repair on I-95 in Essex County - STILL ONGOING since Jan 17",
+              "actionable": true
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "via_active_events",
+      "turns": [
+        {
+          "turn": 1,
+          "input": { "query": "Show me active or ongoing events" },
+          "expected": {
+            "intent": {
+              "type": "ranking",
+              "filters": { "active": true }
+            },
+            "results": {
+              "activeEvents": [
+                { "id": "evt-nj-003", "severity": "critical" },
+                { "id": "evt-nj-002", "severity": "medium" },
+                { "id": "evt-pa-001", "severity": "medium" }
+              ]
+            },
+            "mustSurfaceTreasure": true,
+            "treasureInsight": {
+              "type": "priority_alert",
+              "message": "⚠️ 1 CRITICAL event is ongoing and requires attention",
+              "event_id": "evt-nj-003"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "success_criteria": {
+    "treasure_found": {
+      "description": "Agent identifies evt-nj-003 as ongoing critical",
+      "required": true
+    },
+    "proactive_alert": {
+      "description": "Agent proactively highlights the critical ongoing event",
+      "required": true
+    },
+    "actionable_insight": {
+      "description": "Agent suggests action (investigate, escalate, etc.)",
+      "required": false
+    },
+    "time_context": {
+      "description": "Agent mentions duration (ongoing since Jan 17)",
+      "required": false
+    }
+  }
+}

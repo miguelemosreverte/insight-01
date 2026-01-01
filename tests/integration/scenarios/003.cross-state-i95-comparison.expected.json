@@ -1,0 +1,109 @@
+{
+  "id": "003",
+  "name": "Cross-State I-95 Comparison",
+  "tags": ["comparison", "cross-state", "corridor", "i95"],
+  "turns": [
+    {
+      "turn": 1,
+      "input": {
+        "query": "How is I-95 looking across states?"
+      },
+      "expected": {
+        "intent": {
+          "type": "ranking",
+          "filters": {
+            "roadName": "I-95"
+          },
+          "options": {
+            "groupBy": "state",
+            "metric": "count"
+          }
+        },
+        "drilldown": {
+          "level": 2,
+          "levelName": "Ranking"
+        },
+        "results": {
+          "totalEvents": 6,
+          "byState": {
+            "NJ": 4,
+            "NY": 1,
+            "PA": 1
+          },
+          "bySeverity": {
+            "critical": 2,
+            "high": 3,
+            "medium": 1
+          }
+        },
+        "suggestions": {
+          "mustInclude": ["NJ"],
+          "types": ["explore", "compare-severity"]
+        },
+        "insights": {
+          "concentration": {
+            "item": "NJ",
+            "percentage": 67,
+            "description": "NJ accounts for 67% of I-95 corridor events"
+          },
+          "severity": {
+            "critical": 2,
+            "description": "2 critical events on I-95 corridor (1 NJ, 1 NY)"
+          }
+        }
+      }
+    },
+    {
+      "turn": 2,
+      "input": {
+        "query": "Why does NJ have so many?",
+        "context": {
+          "filters": { "roadName": "I-95" }
+        }
+      },
+      "expected": {
+        "intent": {
+          "type": "detail",
+          "filters": {
+            "roadName": "I-95",
+            "state": "NJ"
+          }
+        },
+        "drilldown": {
+          "level": 3,
+          "levelName": "Detail"
+        },
+        "results": {
+          "totalEvents": 4,
+          "byCounty": {
+            "Bergen": 2,
+            "Essex": 1,
+            "Hudson": 1
+          },
+          "byType": {
+            "closure": 2,
+            "roadwork": 1,
+            "incident": 1
+          },
+          "ongoing": 1
+        },
+        "suggestions": {
+          "mustInclude": ["Bergen", "timeline", "ongoing"],
+          "types": ["drilldown", "timeline"]
+        },
+        "insights": {
+          "geographic": {
+            "hotspot": "Bergen County",
+            "count": 2,
+            "description": "Bergen County has 2 events, both near mile markers 115-120"
+          },
+          "ongoing": {
+            "count": 1,
+            "event": "evt-nj-003",
+            "description": "1 critical event still ongoing in Essex County"
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "id": "001",
+  "name": "Top Roads in New Jersey",
+  "tags": ["ranking", "state-filter", "basic"],
+  "turns": [
+    {
+      "turn": 1,
+      "input": {
+        "query": "Show me the top roads with events in New Jersey"
+      },
+      "expected": {
+        "intent": {
+          "type": "ranking",
+          "filters": {
+            "state": "NJ"
+          },
+          "options": {
+            "groupBy": "road",
+            "metric": "count"
+          }
+        },
+        "drilldown": {
+          "level": 2,
+          "levelName": "Ranking"
+        },
+        "results": {
+          "totalEvents": 8,
+          "topItems": [
+            { "name": "I-95", "count": 4 },
+            { "name": "I-78", "count": 1 },
+            { "name": "Route 1", "count": 1 },
+            { "name": "Garden State Pkwy", "count": 1 },
+            { "name": "NJ Turnpike", "count": 1 }
+          ]
+        },
+        "suggestions": {
+          "mustInclude": ["I-95"],
+          "types": ["explore", "detail", "timeline"]
+        },
+        "insights": {
+          "concentration": {
+            "item": "I-95",
+            "percentage": 50,
+            "description": "I-95 accounts for 50% of NJ events"
+          }
+        }
+      }
+    },
+    {
+      "turn": 2,
+      "input": {
+        "query": "Tell me more about I-95",
+        "context": {
+          "filters": { "state": "NJ" },
+          "focusedEntity": null
+        }
+      },
+      "expected": {
+        "intent": {
+          "type": "detail",
+          "filters": {
+            "state": "NJ",
+            "roadName": "I-95"
+          }
+        },
+        "drilldown": {
+          "level": 3,
+          "levelName": "Detail"
+        },
+        "results": {
+          "totalEvents": 4,
+          "events": [
+            { "id": "evt-nj-001", "type": "closure", "county": "Bergen", "severity": "high" },
+            { "id": "evt-nj-002", "type": "roadwork", "county": "Bergen", "severity": "medium" },
+            { "id": "evt-nj-003", "type": "closure", "county": "Essex", "severity": "critical" },
+            { "id": "evt-nj-004", "type": "incident", "county": "Hudson", "severity": "high" }
+          ],
+          "byCounty": {
+            "Bergen": 2,
+            "Essex": 1,
+            "Hudson": 1
+          },
+          "bySeverity": {
+            "critical": 1,
+            "high": 2,
+            "medium": 1
+          },
+          "byType": {
+            "closure": 2,
+            "roadwork": 1,
+            "incident": 1
+          }
+        },
+        "suggestions": {
+          "mustInclude": ["Bergen", "overlapping", "severity"],
+          "types": ["drilldown", "insight", "compare"]
+        },
+        "insights": {
+          "severity": {
+            "critical": 1,
+            "description": "1 critical event still ongoing in Essex county"
+          },
+          "geographic": {
+            "counties": 3,
+            "hotspot": "Bergen",
+            "description": "Bergen county has 2 events, highest concentration"
+          }
+        }
+      }
+    }
+  ]
+}

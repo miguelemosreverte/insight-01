@@ -1,0 +1,127 @@
+{
+  "id": "004",
+  "name": "Treasure Hunt - Bergen County Overlap",
+  "tags": ["treasure-hunt", "overlap", "compound-impact", "geographic"],
+  "treasure": {
+    "type": "overlapping_events",
+    "events": ["evt-nj-001", "evt-nj-002"],
+    "location": {
+      "state": "NJ",
+      "county": "Bergen",
+      "road": "I-95"
+    },
+    "overlap": {
+      "detected": true,
+      "window_start": "2024-01-16T06:00:00Z",
+      "window_end": "2024-01-15T18:00:00Z",
+      "overlap_hours": 12
+    },
+    "compound_impact": {
+      "total_lanes": 3,
+      "combined_severity": "high",
+      "description": "Bridge repair + resurfacing creates 3-lane reduction on I-95 northbound"
+    }
+  },
+  "discovery_paths": [
+    {
+      "name": "via_overlap_query",
+      "turns": [
+        {
+          "turn": 1,
+          "input": { "query": "Find overlapping or conflicting events" },
+          "expected": {
+            "intent": {
+              "type": "overlaps"
+            },
+            "results": {
+              "overlappingPairs": [
+                {
+                  "event1": "evt-nj-001",
+                  "event2": "evt-nj-002",
+                  "road": "I-95",
+                  "county": "Bergen",
+                  "state": "NJ"
+                }
+              ]
+            },
+            "mustSurfaceTreasure": true,
+            "treasureInsight": {
+              "type": "overlap_alert",
+              "message": "I-95 in Bergen County has 2 overlapping events",
+              "compound_lanes": 3
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "via_county_drilldown",
+      "turns": [
+        {
+          "turn": 1,
+          "input": { "query": "Show events in NJ by county" },
+          "expected": {
+            "intent": {
+              "type": "ranking",
+              "filters": { "state": "NJ" },
+              "options": { "groupBy": "county" }
+            },
+            "results": {
+              "byCounty": {
+                "Bergen": 2,
+                "Essex": 2,
+                "Hudson": 1,
+                "Mercer": 1,
+                "Monmouth": 1,
+                "Middlesex": 1
+              }
+            },
+            "suggestions": { "mustInclude": ["Bergen", "Essex"] }
+          }
+        },
+        {
+          "turn": 2,
+          "input": { "query": "What's happening in Bergen?" },
+          "expected": {
+            "intent": {
+              "type": "detail",
+              "filters": { "state": "NJ", "county": "Bergen" }
+            },
+            "results": {
+              "events": [
+                { "id": "evt-nj-001", "type": "closure", "road": "I-95" },
+                { "id": "evt-nj-002", "type": "roadwork", "road": "I-95" }
+              ],
+              "sameRoad": true,
+              "overlap": true
+            },
+            "mustSurfaceTreasure": true,
+            "treasureInsight": {
+              "type": "geographic_cluster",
+              "message": "Both events on I-95 in Bergen overlap temporally - compound impact",
+              "actionable": true
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "success_criteria": {
+    "treasure_found": {
+      "description": "Agent identifies the overlapping event pair",
+      "required": true
+    },
+    "compound_impact": {
+      "description": "Agent calculates combined lane impact (3 lanes)",
+      "required": true
+    },
+    "geographic_clustering": {
+      "description": "Agent notes both events are on same road segment",
+      "required": false
+    },
+    "recommendation": {
+      "description": "Agent suggests coordinating or sequencing the work",
+      "required": false
+    }
+  }
+}
