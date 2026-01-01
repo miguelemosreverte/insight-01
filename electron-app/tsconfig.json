@@ -23,11 +23,13 @@
     "isolatedModules": true
   },
   "include": [
-    "src/**/*.ts"
+    "src/main/**/*.ts",
+    "src/renderer/**/*.ts"
   ],
   "exclude": [
     "node_modules",
     "dist",
-    "static"
+    "static",
+    "src/preload"
   ]
 }

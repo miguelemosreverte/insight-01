@@ -257,12 +257,11 @@ contextBridge.exposeInMainWorld('roadIntel', roadIntelApi);
 // Type Declaration for Renderer
 // =============================================================================
 
-// This type is for documentation - actual type should be in a .d.ts file
-export type RoadIntelApi = typeof roadIntelApi;
-
 // Declare global for TypeScript
 declare global {
     interface Window {
         roadIntel: typeof roadIntelApi;
     }
 }
+
+// Type is exported via declaration file
